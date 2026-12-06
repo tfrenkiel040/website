@@ -260,7 +260,11 @@ function setupEventListeners() {
     
     // Results buttons
     printBtn.addEventListener('click', printResults);
-    restartBtn.addEventListener('click', resetApp);
+    restartBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        resetApp();
+        window.scrollTo({ top: 0 });
+    });
     
     // Food distribution slider
     foodDistributionSlider.addEventListener('input', updateDistributionDisplay);
@@ -759,7 +763,9 @@ function displayResults(results) {
     resultsContent.innerHTML = `
         ${foodRecommendationHtml('Dry', results.dryFood)}
         ${foodRecommendationHtml('Wet', results.wetFood)}
+    `;
 
+    document.getElementById('results-extra').innerHTML = `
         <div class="result-item feeding-advice">
             <p class="result-title">Feeding Schedule and Tips:</p>
             <ul class="feeding-tips">

@@ -1067,3 +1067,31 @@ input:focus, select:focus {
         display: none !important;
     }
 }
+
+/* Results page: slider help and start-over link */
+.slider-help {
+    color: #666;
+    font-size: 0.9em;
+    margin: -8px 0 12px;
+}
+
+.start-over-link {
+    text-align: center;
+    margin: 4px 0 20px;
+}
+
+.start-over-link a {
+    color: #666;
+    font-size: 0.95em;
+    text-decoration: underline;
+}
+
+.start-over-link a:hover {
+    color: var(--primary-color);
+}
+
+@media print {
+    .start-over-link {
+        display: none !important;
+    }
+}

@@ -200,11 +200,12 @@
                     <!-- Cat details will be populated here -->
                 </div>
                 <div id="results-content">
-                    <!-- Results will be populated here -->
+                    <!-- Food amounts will be populated here -->
                 </div>
-                
+
                 <div class="food-distribution-control">
-                    <h3>Adjust Food Distribution</h3>
+                    <h3>Adjust the wet/dry split</h3>
+                    <p class="slider-help">Move the slider and the amounts above update straight away.</p>
                     <div class="slider-container">
                         <div class="slider-labels">
                             <span>More dry</span>
@@ -216,14 +217,15 @@
                         </div>
                     </div>
                 </div>
-                
+
+                <div id="results-extra">
+                    <!-- Feeding tips will be populated here -->
+                </div>
+
                 <div class="button-group">
                     <button type="button" id="results-prev-btn" class="btn btn-secondary btn-back">Back</button>
                     <button type="button" id="print-btn" class="btn">
                         <i class="fas fa-print"></i> Print
-                    </button>
-                    <button type="button" id="restart-btn" class="btn btn-secondary">
-                        <i class="fas fa-redo"></i> Start Over
                     </button>
                 </div>
                 <div class="back-link">
@@ -239,6 +241,10 @@
                         <i class="fab fa-google-play"></i>
                         <span><small>Get it on</small>Google Play</span>
                     </a>
+                </div>
+
+                <div class="start-over-link">
+                    <a href="#" id="restart-btn"><i class="fas fa-redo"></i> Start over with a new cat</a>
                 </div>
 
                 <div class="feedback-link">
