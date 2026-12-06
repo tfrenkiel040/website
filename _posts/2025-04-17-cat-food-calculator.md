@@ -5,6 +5,8 @@ date: 2025-04-17
 categories: [Projects]
 ---
 
+**Update, December 2026:** Cat Food Calculator is now also an Android app. [Get it on Google Play](https://play.google.com/store/apps/details?id=com.frenkiel.catfoodcalculator). The web version below uses the same calculations as the app; they have changed since this post was written and are described in the [documentation](/assets/catfoodcalc2/documentation.html).
+
 Over the past few weeks, I’ve been working on a (web) app. It calculates how much food your adult cat needs per day. It's based on scientifically accepted nutrition formulas and helps owners get accurate feeding recommendations tailored to the food they’re giving their cat.
 
 I'm not a vet or a nutritionist, but I how important it is to keep cats at a healthy weight. My own cat, Otis, has a tendency to overeat. 

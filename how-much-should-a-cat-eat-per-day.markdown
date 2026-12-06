@@ -9,11 +9,13 @@ permalink: /how-much-should-a-cat-eat-per-day/
   
   <p>Figuring out how much a cat should eat a day is crucial for keeping them healthy and happy. Generally, cats need 25 to 35 calories per pound of body weight per day, but this can depend on factors like age, weight, and activity level. In this article, you'll learn the details about how much should a cat eat a day and get practical tips for feeding your cat the right amount.</p>
   
-  <div class="tc mt4 mb5">
+  <div class="tc mt4 mb3">
     <a href="/catfood-calculator-v2/" class="no-underline dib v-mid bg-blue white br3 pa3 ph4 f5 fw6 pointer shadow-4 hover-bg-dark-blue">
       Calculate Your Cat's Food Needs
     </a>
   </div>
+
+  <p class="tc f5 mt0 mb5">Prefer an app? <a href="https://play.google.com/store/apps/details?id=com.frenkiel.catfoodcalculator" target="_blank" rel="noopener" class="blue fw6">Get Cat Food Calculator for Android on Google Play</a>. It is free and has no ads.</p>
   
   <h2 class="f3 lh-title mt5">Key Takeaways</h2>
   
@@ -122,9 +124,11 @@ permalink: /how-much-should-a-cat-eat-per-day/
   <h3 class="f4 mt3">How do I transition my cat from dry to wet food?</h3>
   <p>The best way to transition your cat from dry to wet food is to mix small amounts of wet food with their dry food, gradually increasing the wet portion over time to prevent any digestive issues. Your kitty will appreciate the change at a comfortable pace!</p>
   
-  <div class="tc mt5 mb5">
+  <div class="tc mt5 mb3">
     <a href="/catfood-calculator-v2/" class="no-underline dib v-mid bg-blue white br3 pa3 ph4 f5 fw6 pointer shadow-4 hover-bg-dark-blue">
       Use Our Cat Food Calculator
     </a>
   </div>
+
+  <p class="tc f5 mt0 mb5">Prefer an app? <a href="https://play.google.com/store/apps/details?id=com.frenkiel.catfoodcalculator" target="_blank" rel="noopener" class="blue fw6">Get Cat Food Calculator for Android on Google Play</a>. It is free and has no ads.</p>
 </div>

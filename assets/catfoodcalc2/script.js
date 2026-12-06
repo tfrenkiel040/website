@@ -34,7 +34,6 @@ const resultsContent = document.getElementById('results-content');
 const foodDistributionSlider = document.getElementById('food-distribution-slider');
 const wetFoodPercentage = document.getElementById('wet-food-percentage');
 const dryFoodPercentage = document.getElementById('dry-food-percentage');
-const recalculateBtn = document.getElementById('recalculate-btn');
 
 // Global Variables
 let currentActive = 1;
@@ -45,90 +44,178 @@ let dryFoods = [];
 let wetFoods = [];
 let lastCalculatedResults = null; // Store the last calculated results
 
-// Pre-defined food options
+// ---------------------------------------------------------------------------
+// Calculation core. Kept identical to the Android app (Cat Food Calculator
+// 1.0.2, lib/utils/calculator.dart and lib/utils/food_analysis.dart).
+// Change both together.
+// ---------------------------------------------------------------------------
+
+const LB_PER_KG = 2.20462;
+const DEFAULT_WET_SHARE_PERCENT = 35;
+
+// Highest energy factor used for an overweight cat: the top of FEDIAF's
+// 52-75 range for indoor and/or neutered adults.
+const OVERWEIGHT_MAX_ENERGY_FACTOR = 75;
+
+// Daily energy need. cat: { weight (kg), targetWeight (kg, optional),
+// neuteringStatus, weightStatus, activityLevel, ageCategory }
+function explainDailyCalories(cat) {
+    const neutered = cat.neuteringStatus === 'neutered';
+    const hasTargetWeight = cat.targetWeight > 0 && cat.weightStatus !== 'ideal';
+    const calculationWeightKg = hasTargetWeight ? cat.targetWeight : cat.weight;
+
+    let energyFactor;
+    let energyProfile;
+    switch (cat.activityLevel) {
+        case 'sleepy':
+            energyFactor = neutered ? 52 : 75;
+            energyProfile = neutered ? 'Low activity · neutered' : 'Low activity · intact';
+            break;
+        case 'outdoor':
+            energyFactor = neutered ? 80 : 100;
+            energyProfile = neutered ? 'Active outdoor · neutered' : 'Active outdoor · intact';
+            break;
+        default:
+            energyFactor = neutered ? 63 : 95;
+            energyProfile = neutered ? 'Active indoor · neutered' : 'Active indoor · intact';
+    }
+
+    // Overweight cats never use more than the top of the neutered/indoor
+    // range, whatever activity profile was chosen.
+    const overweightCapApplied = cat.weightStatus === 'overweight' &&
+        energyFactor > OVERWEIGHT_MAX_ENERGY_FACTOR;
+    if (overweightCapApplied) {
+        energyFactor = OVERWEIGHT_MAX_ENERGY_FACTOR;
+    }
+
+    const ageMultiplier = cat.ageCategory === 'senior' ? 1.05 : 1.0;
+
+    let bodyConditionMultiplier = 1.0;
+    if (!hasTargetWeight) {
+        if (cat.weightStatus === 'underweight') bodyConditionMultiplier = 1.1;
+        if (cat.weightStatus === 'overweight') bodyConditionMultiplier = 0.9;
+    }
+
+    const baseCalories = Math.pow(calculationWeightKg, 0.67) * energyFactor;
+    const dailyCalories = baseCalories * ageMultiplier * bodyConditionMultiplier;
+
+    return {
+        dailyCalories,
+        baseCalories,
+        energyFactor,
+        energyProfile,
+        ageMultiplier,
+        bodyConditionMultiplier,
+        calculationWeightKg,
+        usedTargetWeight: hasTargetWeight,
+        overweightCapApplied
+    };
+}
+
+function calculateDailyCalories(cat) {
+    return explainDailyCalories(cat).dailyCalories;
+}
+
+// Carbohydrates (NFE) implied by the label analysis, % as fed.
+function impliedCarbs(food) {
+    return 100 - (food.liquidPercent + food.proteinPercent + food.fatPercent +
+        food.fibrePercent + food.ashPercent);
+}
+
+// Metabolizable energy of prepared cat food in kcal per 100 g as fed:
+// the four-step predictive equation in FEDIAF 2025, Annex 7.2.2.2.
+function fediafKcalPer100g(food) {
+    const carbs = impliedCarbs(food);
+    const dryMatter = 100 - food.liquidPercent;
+    if (carbs < 0 || dryMatter <= 0) return 0;
+
+    const grossEnergy = 5.7 * food.proteinPercent + 9.4 * food.fatPercent +
+        4.1 * (carbs + food.fibrePercent);
+    const fibreDryMatterPercent = food.fibrePercent * 100 / dryMatter;
+    const energyDigestibility = 87.9 - 0.88 * fibreDryMatterPercent;
+    const digestibleEnergy = grossEnergy * energyDigestibility / 100;
+    const metabolizableEnergy = digestibleEnergy - 0.77 * food.proteinPercent;
+
+    return metabolizableEnergy > 0 ? metabolizableEnergy : 0;
+}
+
+// Energy used for portions: the value printed on the packaging when given,
+// otherwise the estimate from the analysis.
+function resolvedKcalPer100g(food) {
+    if (food.labelKcalPer100g > 0) return food.labelKcalPer100g;
+    return fediafKcalPer100g(food);
+}
+
+// Returns null when the analysis is usable, otherwise a message for the user.
+function validateFoodAnalysis(food) {
+    const values = [food.liquidPercent, food.proteinPercent, food.fatPercent,
+        food.fibrePercent, food.ashPercent];
+    if (values.some(v => v < 0 || v > 100)) {
+        return 'Each value must be between 0 and 100%.';
+    }
+    if (values.reduce((a, b) => a + b, 0) > 100.05) {
+        return 'These percentages add up to more than 100%, which is not possible on one label. ' +
+            'Double-check moisture, protein, fat, fibre, and ash.';
+    }
+    if (food.labelKcalPer100g > 700) {
+        return 'That energy value seems unrealistically high for cat food (kcal per 100 g). Please double-check.';
+    }
+    if (resolvedKcalPer100g(food) <= 0) {
+        return 'From these numbers the energy density would be zero or invalid. Please check the label.';
+    }
+    return null;
+}
+
+// Grams per day. Pass only the foods being fed; wetSharePercent is the share
+// of calories from wet food and only matters when both are given.
+function calculateFoodPortions(totalCalories, wetKcalPer100g, dryKcalPer100g, wetSharePercent) {
+    const hasWet = wetKcalPer100g > 0;
+    const hasDry = dryKcalPer100g > 0;
+    let wetCalories = 0;
+    let dryCalories = 0;
+    if (hasWet && !hasDry) {
+        wetCalories = totalCalories;
+    } else if (!hasWet && hasDry) {
+        dryCalories = totalCalories;
+    } else if (hasWet && hasDry) {
+        wetCalories = totalCalories * (wetSharePercent / 100);
+        dryCalories = totalCalories - wetCalories;
+    }
+    return {
+        wetCalories,
+        dryCalories,
+        wetGrams: hasWet ? wetCalories * 100 / wetKcalPer100g : 0,
+        dryGrams: hasDry ? dryCalories * 100 / dryKcalPer100g : 0
+    };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        explainDailyCalories, calculateDailyCalories, fediafKcalPer100g,
+        resolvedKcalPer100g, validateFoodAnalysis, calculateFoodPortions
+    };
+}
+
+// Example foods (same values as the app's built-in examples where they overlap)
 const predefinedDryFoods = [
     {
         name: "Purizon Adult Sterilised Grain-Free Chicken & Fish",
-        liquidPercent: 10.0,
-        proteinPercent: 46.0,
-        fatPercent: 11.0,
-        fibrePercent: 5.1,
-        ashPercent: 8.9,
-        // Calculate carbohydrate percentage (NFE)
-        get carbPercent() { 
-            return Math.max(0, 100 - (this.liquidPercent + this.proteinPercent + this.fatPercent + this.fibrePercent + this.ashPercent)); 
-        },
-        // Calculate calories per gram using Modified Atwater formula
-        get caloriesPerGram() { 
-            return (this.proteinPercent/100 * 3.5) + (this.fatPercent/100 * 8.5) + (this.carbPercent/100 * 3.5); 
-        },
-        // Calculate calories per 100g
-        get caloriesPer100g() { 
-            return this.caloriesPerGram * 100; 
-        }
+        liquidPercent: 10.0, proteinPercent: 46.0, fatPercent: 11.0, fibrePercent: 5.1, ashPercent: 8.9
     },
     {
-        name: "Purizon Single Meat Chicken with Camomile Blossoms",
-        liquidPercent: 10.0,
-        proteinPercent: 37.0,
-        fatPercent: 20.0,
-        fibrePercent: 2.0,
-        ashPercent: 8.2,
-        // Calculate carbohydrate percentage (NFE)
-        get carbPercent() { 
-            return Math.max(0, 100 - (this.liquidPercent + this.proteinPercent + this.fatPercent + this.fibrePercent + this.ashPercent)); 
-        },
-        // Calculate calories per gram using Modified Atwater formula
-        get caloriesPerGram() { 
-            return (this.proteinPercent/100 * 3.5) + (this.fatPercent/100 * 8.5) + (this.carbPercent/100 * 3.5); 
-        },
-        // Calculate calories per 100g
-        get caloriesPer100g() { 
-            return this.caloriesPerGram * 100; 
-        }
+        name: "Feringa Adult Cold-Pressed Chicken",
+        liquidPercent: 10.0, proteinPercent: 57.8, fatPercent: 15.8, fibrePercent: 3.3, ashPercent: 8.3
     }
 ];
 
 const predefinedWetFoods = [
     {
-        name: "Animonda Carny Beef & Chicken",
-        liquidPercent: 79.0,
-        proteinPercent: 11.5,
-        fatPercent: 6.5,
-        fibrePercent: 0.5,
-        ashPercent: 1.8,
-        // Calculate carbohydrate percentage (NFE)
-        get carbPercent() { 
-            return Math.max(0, 100 - (this.liquidPercent + this.proteinPercent + this.fatPercent + this.fibrePercent + this.ashPercent)); 
-        },
-        // Calculate calories per gram using Modified Atwater formula
-        get caloriesPerGram() { 
-            return (this.proteinPercent/100 * 3.5) + (this.fatPercent/100 * 8.5) + (this.carbPercent/100 * 3.5); 
-        },
-        // Calculate calories per 100g
-        get caloriesPer100g() { 
-            return this.caloriesPerGram * 100; 
-        }
+        name: "Thrive Complete Adult Chicken Breast",
+        liquidPercent: 80.0, proteinPercent: 16.0, fatPercent: 2.0, fibrePercent: 0.1, ashPercent: 1.5
     },
     {
-        name: "Applaws Cat Food Chicken Breast",
-        liquidPercent: 82.0,
-        proteinPercent: 14.0,
-        fatPercent: 1.0,
-        fibrePercent: 1.0,
-        ashPercent: 2.0,
-        // Calculate carbohydrate percentage (NFE)
-        get carbPercent() { 
-            return Math.max(0, 100 - (this.liquidPercent + this.proteinPercent + this.fatPercent + this.fibrePercent + this.ashPercent)); 
-        },
-        // Calculate calories per gram using Modified Atwater formula
-        get caloriesPerGram() { 
-            return (this.proteinPercent/100 * 3.5) + (this.fatPercent/100 * 8.5) + (this.carbPercent/100 * 3.5); 
-        },
-        // Calculate calories per 100g
-        get caloriesPer100g() { 
-            return this.caloriesPerGram * 100; 
-        }
+        name: "Animonda Carny Beef & Chicken",
+        liquidPercent: 79.0, proteinPercent: 11.5, fatPercent: 6.5, fibrePercent: 0.5, ashPercent: 1.8
     }
 ];
 
@@ -140,6 +227,7 @@ function init() {
     
     // Set up event listeners
     setupEventListeners();
+    updateTargetWeightVisibility();
 }
 
 // Set up all event listeners
@@ -175,10 +263,8 @@ function setupEventListeners() {
     restartBtn.addEventListener('click', resetApp);
     
     // Food distribution slider
-    if (foodDistributionSlider) {
-        foodDistributionSlider.addEventListener('input', updateDistributionDisplay);
-        recalculateBtn.addEventListener('click', recalculateWithNewDistribution);
-    }
+    foodDistributionSlider.addEventListener('input', updateDistributionDisplay);
+    document.getElementById('weight-status').addEventListener('change', updateTargetWeightVisibility);
     
     // Modal functionality
     helpIcons.forEach(icon => {
@@ -256,134 +342,127 @@ function validateAndGoToFoodInfo() {
     const weightStatus = document.getElementById('weight-status').value;
     const activityLevel = document.getElementById('activity-level').value;
     const catAge = document.getElementById('cat-age').value;
-    const catWeight = document.getElementById('cat-weight').value;
-    
-    if (!catName || !neuteringStatus || !weightStatus || !activityLevel || !catAge || !catWeight) {
+    const catWeight = parseFloat(document.getElementById('cat-weight').value);
+    const targetWeightText = document.getElementById('target-weight').value;
+
+    if (!catName || !neuteringStatus || !weightStatus || !activityLevel || !catAge ||
+            !document.getElementById('cat-weight').value) {
         alert('Please fill in all fields about your cat.');
         return;
     }
-    
+
+    if (!(catWeight > 0)) {
+        alert("Please enter your cat's weight as a number above zero.");
+        return;
+    }
+
+    if (weightStatus !== 'ideal' && targetWeightText !== '') {
+        const targetWeight = parseFloat(targetWeightText);
+        if (!(targetWeight > 0)) {
+            alert('Please enter the target weight as a number above zero, or leave it empty.');
+            return;
+        }
+        if (weightStatus === 'overweight' && targetWeight >= catWeight) {
+            alert('For an overweight cat the target weight should be lower than the current weight.');
+            return;
+        }
+        if (weightStatus === 'underweight' && targetWeight <= catWeight) {
+            alert('For an underweight cat the target weight should be higher than the current weight.');
+            return;
+        }
+    }
+
     goToStep(3);
 }
 
 function validateAndCalculateResults() {
-    console.log('Calculate button clicked');
-    
-    // Save food data
     saveFoodData();
-    
-    // Check if we have at least one dry food and one wet food
-    if (dryFoods.length === 0) {
-        console.log('No dry foods added');
-        alert('Please add at least one dry food option.');
+
+    if (dryFoods.length === 0 && wetFoods.length === 0) {
+        alert('Please add at least one food. Give it a name and fill in the values from the packaging.');
         return;
     }
-    
-    if (wetFoods.length === 0) {
-        console.log('No wet foods added');
-        alert('Please add at least one wet food option.');
-        return;
+
+    for (const food of [...dryFoods, ...wetFoods]) {
+        if (!food.complete) {
+            alert(`Please fill in moisture, protein, fat, crude fibre and crude ash for "${food.name}".`);
+            return;
+        }
+        const problem = validateFoodAnalysis(food);
+        if (problem) {
+            alert(`${food.name}: ${problem}`);
+            return;
+        }
     }
-    
-    // Validate all food entries
-    const allFoodsValid = [...dryFoods, ...wetFoods].every(food => {
-        return food.name && 
-               food.liquidPercent !== undefined && 
-               food.proteinPercent !== undefined && 
-               food.fatPercent !== undefined && 
-               food.fibrePercent !== undefined && 
-               food.ashPercent !== undefined;
-    });
-    
-    if (!allFoodsValid) {
-        console.log('Food validation failed');
-        alert('Please fill in all nutritional information for each food.');
-        return;
-    }
-    
-    console.log('Validation passed, calculating results');
-    // Calculate and display results
+
     calculateResults();
     goToStep(4);
 }
 
 // Data Management Functions
+function toKg(value, unit) {
+    return unit === 'lb' ? value / LB_PER_KG : value;
+}
+
 function saveCatData() {
-    let weight = parseFloat(document.getElementById('cat-weight').value);
     const unit = document.getElementById('weight-unit').value;
-    
-    // Convert pounds to kilograms if needed
-    if (unit === 'lb') {
-        weight = weight / 2.20462; // convert to kg
-    }
-    
-    weight = Math.round(weight * 100) / 100; // round to 2 decimals
-    
+    const weightStatus = document.getElementById('weight-status').value;
+    const weight = toKg(parseFloat(document.getElementById('cat-weight').value), unit);
+    const targetInput = parseFloat(document.getElementById('target-weight').value);
+
     catData = {
         name: document.getElementById('cat-name').value,
         neuteringStatus: document.getElementById('neutering-status').value,
-        weightStatus: document.getElementById('weight-status').value,
+        weightStatus: weightStatus,
         activityLevel: document.getElementById('activity-level').value,
         ageCategory: document.getElementById('cat-age').value,
-        weight: weight
+        weight: weight,
+        // Only used when the cat is not at its ideal weight
+        targetWeight: weightStatus !== 'ideal' && targetInput > 0 ? toKg(targetInput, unit) : null
     };
 }
 
 function saveFoodData() {
     dryFoods = [];
     wetFoods = [];
-    
-    // Get all dry food forms
-    const dryFoodForms = dryFoodContainer.querySelectorAll('.food-form');
-    dryFoodForms.forEach(form => {
+
+    dryFoodContainer.querySelectorAll('.food-form').forEach(form => {
         const foodData = getFoodDataFromForm(form);
-        if (foodData.name) { // Only add if it has a name (basic validation)
+        if (foodData.name) { // Forms without a name are ignored
             dryFoods.push(foodData);
         }
     });
-    
-    // Get all wet food forms
-    const wetFoodForms = wetFoodContainer.querySelectorAll('.food-form');
-    wetFoodForms.forEach(form => {
+
+    wetFoodContainer.querySelectorAll('.food-form').forEach(form => {
         const foodData = getFoodDataFromForm(form);
-        if (foodData.name) { // Only add if it has a name (basic validation)
+        if (foodData.name) {
             wetFoods.push(foodData);
         }
     });
 }
 
 function getFoodDataFromForm(form) {
-    const name = form.querySelector('.food-name').value;
-    const liquidPercent = parseFloat(form.querySelector('.liquid-percent').value) || 0;
-    const proteinPercent = parseFloat(form.querySelector('.protein-percent').value) || 0;
-    const fatPercent = parseFloat(form.querySelector('.fat-percent').value) || 0;
-    const fibrePercent = parseFloat(form.querySelector('.fibre-percent').value) || 0;
-    const ashPercent = parseFloat(form.querySelector('.ash-percent').value) || 0;
-    
-    // Calculate carbohydrate percentage (NFE)
-    const carbPercent = Math.max(0, 100 - (liquidPercent + proteinPercent + fatPercent + fibrePercent + ashPercent));
-    
-    // Calculate calories per gram using Modified Atwater formula for pet foods
-    // Protein: 3.5 kcal per gram
-    // Fat: 8.5 kcal per gram
-    // Carbohydrates (NFE): 3.5 kcal per gram
-    const caloriesPerGram = (proteinPercent/100 * 3.5) + (fatPercent/100 * 8.5) + (carbPercent/100 * 3.5);
-    
-    // Calculate calories per 100g
-    const caloriesPer100g = caloriesPerGram * 100;
-    
-    return {
-        name,
+    const fields = ['.liquid-percent', '.protein-percent', '.fat-percent', '.fibre-percent', '.ash-percent']
+        .map(selector => form.querySelector(selector).value.trim());
+    const [liquidPercent, proteinPercent, fatPercent, fibrePercent, ashPercent] =
+        fields.map(value => parseFloat(value) || 0);
+    const labelKcal = parseFloat(form.querySelector('.label-kcal').value);
+
+    const food = {
+        name: form.querySelector('.food-name').value.trim(),
         type: form.closest('#dry-food-container') ? 'dry' : 'wet',
+        complete: fields.every(value => value !== '' && !isNaN(parseFloat(value))),
         liquidPercent,
         proteinPercent,
         fatPercent,
         fibrePercent,
         ashPercent,
-        carbPercent,
-        caloriesPerGram,
-        caloriesPer100g
+        labelKcalPer100g: labelKcal > 0 ? labelKcal : null
     };
+    food.carbPercent = Math.max(0, impliedCarbs(food));
+    food.caloriesPer100g = resolvedKcalPer100g(food);
+    food.caloriesPerGram = food.caloriesPer100g / 100;
+    return food;
 }
 
 // Food Form Management
@@ -434,7 +513,8 @@ function addFoodForm(container, count, foodType) {
     const fibreInput = foodForm.querySelector('.fibre-percent');
     const ashInput = foodForm.querySelector('.ash-percent');
     const carbInput = foodForm.querySelector('.carb-percent');
-    const caloriesPerGramInput = foodForm.querySelector('.calories-per-gram');
+    const labelKcalInput = foodForm.querySelector('.label-kcal');
+    const energyReadout = foodForm.querySelector('.energy-readout');
     
     // Set default moisture value for dry food
     if (foodType === 'dry') {
@@ -447,7 +527,7 @@ function addFoodForm(container, count, foodType) {
         // Create a hint element for dry food
         const hint = document.createElement('small');
         hint.className = 'form-hint';
-        hint.textContent = 'If no moisture information is provided by the manufacturer, use 10% for dry food.';
+        hint.textContent = 'If the packaging does not state moisture, use 10% for dry food.';
         hint.style.display = 'block';
         hint.style.color = '#666';
         hint.style.fontSize = '0.8em';
@@ -470,26 +550,26 @@ function addFoodForm(container, count, foodType) {
     }
     
     const updateCarbs = () => {
-        const liquid = parseFloat(liquidInput.value) || 0;
-        const protein = parseFloat(proteinInput.value) || 0;
-        const fat = parseFloat(fatInput.value) || 0;
-        const fibre = parseFloat(fibreInput.value) || 0;
-        const ash = parseFloat(ashInput.value) || 0;
-        
-        const carbs = Math.max(0, 100 - (liquid + protein + fat + fibre + ash));
-        carbInput.value = carbs.toFixed(1);
-        
-        // Calculate calories per gram using Modified Atwater formula
-        const caloriesPerGram = (protein/100 * 3.5) + (fat/100 * 8.5) + (carbs/100 * 3.5);
-        caloriesPerGramInput.value = caloriesPerGram.toFixed(3);
-        
-        // Validate total doesn't exceed 100%
-        const total = liquid + protein + fat + fibre + ash;
-        if (total > 100) {
-            alert('The total of all nutritional components cannot exceed 100%.');
+        const food = getFoodDataFromForm(foodForm);
+        const anyValue = [proteinInput, fatInput, fibreInput, ashInput].some(input => input.value !== '');
+
+        carbInput.value = anyValue ? food.carbPercent.toFixed(1) : '';
+
+        if (food.labelKcalPer100g) {
+            energyReadout.textContent = `Energy used: ${food.labelKcalPer100g.toFixed(1)} kcal per 100 g (from the packaging)`;
+        } else if (food.complete && food.caloriesPer100g > 0) {
+            energyReadout.textContent = `Estimated energy: ${food.caloriesPer100g.toFixed(1)} kcal per 100 g`;
+        } else {
+            energyReadout.textContent = '';
         }
+
+        const total = food.liquidPercent + food.proteinPercent + food.fatPercent +
+            food.fibrePercent + food.ashPercent;
+        foodForm.querySelector('.analysis-warning').textContent = total > 100.05
+            ? 'These percentages add up to more than 100%. Please check the label.'
+            : '';
     };
-    
+
     // Add event listener to handle food selection
     foodSelection.addEventListener('change', function() {
         const selectedValue = this.value;
@@ -511,13 +591,8 @@ function addFoodForm(container, count, foodType) {
             fatInput.value = '';
             fibreInput.value = '';
             ashInput.value = '';
-            carbInput.value = '';
-            caloriesPerGramInput.value = '';
-            
-            // If it's dry food with default moisture, update carbs display
-            if (foodType === 'dry') {
-                updateCarbs();
-            }
+            labelKcalInput.value = '';
+            updateCarbs();
         } else {
             // Fill in the values from the predefined food
             const selectedFood = predefinedFoods[parseInt(selectedValue)];
@@ -529,22 +604,24 @@ function addFoodForm(container, count, foodType) {
             fibreInput.value = selectedFood.fibrePercent;
             ashInput.value = selectedFood.ashPercent;
             
-            // Trigger the carb calculation and calorie calculation
+            labelKcalInput.value = '';
             updateCarbs();
         }
     });
     
-    [liquidInput, proteinInput, fatInput, fibreInput, ashInput].forEach(input => {
+    [liquidInput, proteinInput, fatInput, fibreInput, ashInput, labelKcalInput].forEach(input => {
         input.addEventListener('input', updateCarbs);
     });
     
     // Add event listener to remove button
     const removeBtn = foodForm.querySelector('.remove-food-btn');
     removeBtn.addEventListener('click', () => {
-        if (container.querySelectorAll('.food-form').length > 1) {
+        if (document.querySelectorAll('#food-forms-container .food-form').length > 1) {
             foodForm.remove();
+            if (foodType === 'dry') { dryFoodCount--; } else { wetFoodCount--; }
+            container.querySelectorAll('.food-number').forEach((el, i) => { el.textContent = i + 1; });
         } else {
-            alert('You need at least one food option of each type.');
+            alert('You need at least one food.');
         }
     });
     
@@ -552,310 +629,137 @@ function addFoodForm(container, count, foodType) {
 }
 
 // Calculation Functions
-function calculateResults() {
-    // Calculate daily caloric needs
-    const dailyCalories = calculateDailyCalories(catData);
-    
-    // Get distribution from slider (default to 50/50 if not yet on results page)
-    const wetPercent = foodDistributionSlider ? parseInt(foodDistributionSlider.value) / 100 : 0.5;
-    const dryPercent = 1 - wetPercent;
-    
-    // Split calories based on distribution
-    const dryFoodCalories = dailyCalories * dryPercent;
-    const wetFoodCalories = dailyCalories * wetPercent;
-    
-    // Handle multiple dry foods (up to 2)
-    let dryFoodResult;
-    if (dryFoods.length === 1) {
-        // Single dry food
-        const selectedDryFood = dryFoods[0];
-        const dryFoodGrams = (dryFoodCalories / selectedDryFood.caloriesPer100g) * 100;
-        
-        dryFoodResult = {
-            foods: [selectedDryFood],
-            names: [selectedDryFood.name],
-            caloriesPerGram: selectedDryFood.caloriesPerGram,
-            grams: Math.round(dryFoodGrams),
-            calories: dryFoodCalories.toFixed(1)
-        };
-    } else if (dryFoods.length === 2) {
-        // Two dry foods (50-50 split)
-        const dryFood1 = dryFoods[0];
-        const dryFood2 = dryFoods[1];
-        
-        // Calculate average energy density
-        const avgCaloriesPerGram = (dryFood1.caloriesPerGram + dryFood2.caloriesPerGram) / 2;
-        const avgCaloriesPer100g = avgCaloriesPerGram * 100;
-        
-        // Calculate total grams needed based on average energy density
-        const totalDryFoodGrams = (dryFoodCalories / avgCaloriesPer100g) * 100;
-        
-        dryFoodResult = {
-            foods: [dryFood1, dryFood2],
-            names: [dryFood1.name, dryFood2.name],
-            caloriesPerGram: avgCaloriesPerGram,
-            grams: Math.round(totalDryFoodGrams),
-            calories: dryFoodCalories.toFixed(1)
-        };
-    }
-    
-    // Handle multiple wet foods (up to 2)
-    let wetFoodResult;
-    if (wetFoods.length === 1) {
-        // Single wet food
-        const selectedWetFood = wetFoods[0];
-        const wetFoodGrams = (wetFoodCalories / selectedWetFood.caloriesPer100g) * 100;
-        
-        wetFoodResult = {
-            foods: [selectedWetFood],
-            names: [selectedWetFood.name],
-            caloriesPerGram: selectedWetFood.caloriesPerGram,
-            grams: Math.round(wetFoodGrams),
-            calories: wetFoodCalories.toFixed(1)
-        };
-    } else if (wetFoods.length === 2) {
-        // Two wet foods (50-50 split)
-        const wetFood1 = wetFoods[0];
-        const wetFood2 = wetFoods[1];
-        
-        // Calculate average energy density
-        const avgCaloriesPerGram = (wetFood1.caloriesPerGram + wetFood2.caloriesPerGram) / 2;
-        const avgCaloriesPer100g = avgCaloriesPerGram * 100;
-        
-        // Calculate total grams needed based on average energy density
-        const totalWetFoodGrams = (wetFoodCalories / avgCaloriesPer100g) * 100;
-        
-        wetFoodResult = {
-            foods: [wetFood1, wetFood2],
-            names: [wetFood1.name, wetFood2.name],
-            caloriesPerGram: avgCaloriesPerGram,
-            grams: Math.round(totalWetFoodGrams),
-            calories: wetFoodCalories.toFixed(1)
-        };
-    }
-    
-    // Store results for later recalculation
-    lastCalculatedResults = {
-        dailyCalories,
-        dryFoodResult,
-        wetFoodResult
-    };
-    
-    // Display results
-    displayResults({
-        dailyCalories,
-        dryFood: dryFoodResult,
-        wetFood: wetFoodResult,
-        wetPercent: wetPercent * 100,
-        dryPercent: dryPercent * 100
-    });
+
+// Two foods of one type are fed half and half by weight, so their energy
+// densities are averaged.
+function summariseFoods(foods) {
+    if (foods.length === 0) return null;
+    const kcalPer100g = foods.reduce((sum, food) => sum + food.caloriesPer100g, 0) / foods.length;
+    return { names: foods.map(food => food.name), kcalPer100g };
 }
 
-function calculateDailyCalories(catData) {
-    const weight = parseFloat(catData.weight);
-    const exponent = 0.67;
-    
-    // Get base multiplier and age adjustment based on the table
-    let baseMultiplier;
-    let ageAdjustment = 1.0;
-    
-    const isNeutered = catData.neuteringStatus === 'neutered';
-    
-    // Determine base multiplier based on neutering status and activity level
-    if (isNeutered) {
-        // Neutered cats
-        switch (catData.activityLevel) {
-            case 'outdoor':
-                baseMultiplier = 75;
-                break;
-            case 'active':
-                baseMultiplier = 62.5;
-                break;
-            case 'sleepy':
-                baseMultiplier = 52;
-                break;
-            default:
-                baseMultiplier = 62.5;
-        }
-    } else {
-        // Intact cats
-        switch (catData.activityLevel) {
-            case 'outdoor':
-                baseMultiplier = 100;
-                break;
-            case 'active':
-                baseMultiplier = 90;
-                break;
-            case 'sleepy':
-                baseMultiplier = 85;
-                break;
-            default:
-                baseMultiplier = 90;
-        }
+function calculateResults() {
+    const details = explainDailyCalories(catData);
+    const dry = summariseFoods(dryFoods);
+    const wet = summariseFoods(wetFoods);
+    const wetSharePercent = parseInt(foodDistributionSlider.value, 10);
+
+    const portions = calculateFoodPortions(
+        details.dailyCalories,
+        wet ? wet.kcalPer100g : 0,
+        dry ? dry.kcalPer100g : 0,
+        wetSharePercent
+    );
+
+    if (dry) {
+        dry.grams = Math.round(portions.dryGrams);
+        dry.percent = wet ? 100 - wetSharePercent : 100;
     }
-    
-    // Apply age adjustment
-    switch (catData.ageCategory) {
-        case 'young-adult':
-            // Young Adult (1-7 years): No age adjustment
-            ageAdjustment = 1.0;
-            break;
-        case 'adult':
-            // Adult (2-7 years): No age adjustment
-            ageAdjustment = 1.0;
-            break;
-        case 'early-senior':
-            // Early Senior (7-11 years) / Mature Adult (7-12 years): 0.95 multiplier
-            ageAdjustment = 0.95;
-            break;
-        case 'senior':
-            // Senior (11+ years) / Senior (12+): 1.05 multiplier
-            ageAdjustment = 1.05;
-            break;
-        default:
-            ageAdjustment = 1.0;
+    if (wet) {
+        wet.grams = Math.round(portions.wetGrams);
+        wet.percent = dry ? wetSharePercent : 100;
     }
-    
-    // Weight status adjustment is still applied separately
-    let weightStatusMultiplier = 1.0;
-    switch (catData.weightStatus) {
-        case 'overweight':
-            weightStatusMultiplier = 0.9;
-            break;
-        case 'underweight':
-            weightStatusMultiplier = 1.1;
-            break;
-        case 'ideal':
-        default:
-            weightStatusMultiplier = 1.0;
-    }
-    
-    // Calculate base metabolic rate using the formula and apply all adjustments
-    const baseMetabolicRate = baseMultiplier * Math.pow(weight, exponent);
-    const adjustedCalories = baseMetabolicRate * ageAdjustment * weightStatusMultiplier;
-    
-    return adjustedCalories;
+
+    lastCalculatedResults = { details, dryFood: dry, wetFood: wet, wetPercent: wetSharePercent };
+    displayResults(lastCalculatedResults);
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function formatWeight(kg) {
+    return `${kg.toFixed(2).replace(/\.?0+$/, '')} kg (${(kg * LB_PER_KG).toFixed(1)} lb)`;
+}
+
+function foodRecommendationHtml(label, food) {
+    if (!food) return '';
+    const mixNote = food.names.length > 1
+        ? '<p class="food-mix-note">(Mix these foods half and half by weight)</p>'
+        : '';
+    return `
+        <div class="food-recommendation">
+            <h3>${label} food: ${food.grams} grams per day</h3>
+            <div class="recommendation-details">
+                <p><strong>Food(s):</strong> ${food.names.map(escapeHtml).join(', ')}</p>
+                ${mixNote}
+                <p><strong>Share of daily calories:</strong> ${food.percent}%</p>
+                <p><strong>Energy:</strong> ${food.kcalPer100g.toFixed(1)} kcal per 100 g</p>
+            </div>
+        </div>
+    `;
 }
 
 function displayResults(results) {
-    // Get the results content element
     const resultsContent = document.getElementById('results-content');
     const catDetails = document.getElementById('cat-details');
-    
-    if (!resultsContent || !catDetails) {
-        console.error('Results content or cat details elements not found');
-        return;
+    const details = results.details;
+
+    const ageCategoryText = {
+        'young-adult': 'Young Adult (1–6 years)',
+        'early-senior': 'Mature Adult (7–11 years)',
+        'senior': 'Senior (12+ years)'
+    }[catData.ageCategory] || catData.ageCategory;
+
+    const weightStatusText = {
+        'underweight': 'Slightly underweight',
+        'ideal': 'Ideal weight',
+        'overweight': 'Overweight'
+    }[catData.weightStatus] || catData.weightStatus;
+
+    // The wet/dry slider only makes sense when both types are fed
+    const bothTypes = Boolean(results.dryFood && results.wetFood);
+    document.querySelector('.food-distribution-control').style.display = bothTypes ? '' : 'none';
+    wetFoodPercentage.textContent = results.wetPercent;
+    dryFoodPercentage.textContent = 100 - results.wetPercent;
+    foodDistributionSlider.style.background = `linear-gradient(to right, #4a90e2 0%, #4a90e2 ${results.wetPercent}%, #2c3e50 ${results.wetPercent}%, #2c3e50 100%)`;
+
+    // How this was calculated
+    const steps = [
+        `Profile: ${details.energyProfile}, energy factor ${details.energyFactor}.`,
+        details.usedTargetWeight
+            ? `Weight used: the target weight of ${formatWeight(details.calculationWeightKg)}.`
+            : `Weight used: ${formatWeight(details.calculationWeightKg)}.`,
+        `${details.energyFactor} × ${details.calculationWeightKg.toFixed(2)}<sup>0.67</sup> = ${details.baseCalories.toFixed(1)} kcal.`
+    ];
+    if (details.overweightCapApplied) {
+        steps.push('Because this cat is overweight, the energy factor is limited to 75 to avoid overfeeding.');
     }
-    
-    // Convert age category to display text
-    let ageCategoryText = '';
-    switch(catData.ageCategory) {
-        case 'young-adult':
-            ageCategoryText = 'Young Adult (1-7 years)';
-            break;
-        case 'early-senior':
-            ageCategoryText = 'Mature Adult (7-12 years)';
-            break;
-        case 'senior':
-            ageCategoryText = 'Senior (12+ years)';
-            break;
-        default:
-            ageCategoryText = catData.ageCategory;
+    if (details.ageMultiplier !== 1) {
+        steps.push('Senior cat: +5%.');
     }
-    
-    // Convert activity level to display text
-    let activityLevelText = '';
-    switch(catData.activityLevel) {
-        case 'sleepy':
-            activityLevelText = 'Couch Potato';
-            break;
-        case 'active':
-            activityLevelText = 'Playful Indoor';
-            break;
-        case 'outdoor':
-            activityLevelText = 'Outdoor';
-            break;
-        default:
-            activityLevelText = catData.activityLevel;
+    if (details.bodyConditionMultiplier < 1) {
+        steps.push('Overweight, no target weight given: −10%.');
+    } else if (details.bodyConditionMultiplier > 1) {
+        steps.push('Underweight, no target weight given: +10%.');
     }
-    
-    // Update slider to match the current distribution (if available)
-    if (results.wetPercent !== undefined && foodDistributionSlider) {
-        foodDistributionSlider.value = results.wetPercent;
-        wetFoodPercentage.textContent = Math.round(results.wetPercent);
-        dryFoodPercentage.textContent = Math.round(results.dryPercent);
-    }
-    
-    // Format dry food names
-    let dryFoodNamesList = '';
-    if (results.dryFood.names.length === 1) {
-        dryFoodNamesList = `<p>${results.dryFood.names[0]}</p>`;
-    } else {
-        dryFoodNamesList = `
-            <ul class="food-list">
-                <li>${results.dryFood.names[0]}</li>
-                <li>${results.dryFood.names[1]}</li>
-            </ul>
-            <p class="food-mix-note">
-                (Mix these foods in a 50-50 ratio)
-            </p>
-        `;
-    }
-    
-    // Format wet food names
-    let wetFoodNamesList = '';
-    if (results.wetFood.names.length === 1) {
-        wetFoodNamesList = `<p>${results.wetFood.names[0]}</p>`;
-    } else {
-        wetFoodNamesList = `
-            <ul class="food-list">
-                <li>${results.wetFood.names[0]}</li>
-                <li>${results.wetFood.names[1]}</li>
-            </ul>
-            <p class="food-mix-note">
-                (Mix these foods in a 50-50 ratio)
-            </p>
-        `;
-    }
-    
-    // Display cat details with the cat's name as a header
+
     catDetails.innerHTML = `
-        <h2 class="cat-name-header">${catData.name}'s Feeding Plan</h2>
+        <h2 class="cat-name-header">${escapeHtml(catData.name)}'s Feeding Plan</h2>
         <div class="cat-info-summary">
-            <p>Weight: ${catData.weight} kg (${(catData.weight * 2.20462).toFixed(1)} lb) | Age: ${ageCategoryText}</p>
-            <p>Activity Level: ${activityLevelText} | Weight Status: ${catData.weightStatus}</p>
-            <p>Neutered: ${catData.neuteringStatus === 'neutered' ? 'Yes' : 'No'}</p>
+            <p>Weight: ${formatWeight(catData.weight)} | Age: ${ageCategoryText}</p>
+            <p>Activity: ${details.energyProfile.split(' · ')[0]} | Weight status: ${weightStatusText}</p>
+            <p>Neutered: ${catData.neuteringStatus === 'neutered' ? 'Yes' : 'No'}${catData.targetWeight ? ` | Target weight: ${formatWeight(catData.targetWeight)}` : ''}</p>
         </div>
-        
+
         <div class="result-item calories-needs">
-            <p class="result-title">Daily Caloric Needs:</p>
-            <p class="calories-value">${results.dailyCalories.toFixed(1)} calories</p>
+            <p class="result-title">Daily energy need:</p>
+            <p class="calories-value">${details.dailyCalories.toFixed(0)} kcal</p>
         </div>
-        
-        <div class="scientific-basis">
-            <p>This advice is based on scientific research and veterinary nutritional guidelines.</p>
-        </div>
+
+        <details class="calculation-details">
+            <summary>How this was calculated</summary>
+            <ul>${steps.map(step => `<li>${step}</li>`).join('')}</ul>
+            <p>The starting points come from the FEDIAF 2025 nutritional guidelines. This is an estimate: weigh your cat regularly and adjust.</p>
+        </details>
     `;
-    
+
     resultsContent.innerHTML = `
-        <div class="food-recommendation">
-            <h3>Dry Food Recommendation: ${results.dryFood.grams} grams per day</h3>
-            <div class="recommendation-details">
-                <p><strong>Food(s):</strong> ${results.dryFood.names.join(', ')}</p>
-                <p><strong>Portion of daily intake:</strong> ${results.dryPercent ? Math.round(results.dryPercent) : 50}%</p>
-                <p><strong>Energy density:</strong> ${results.dryFood.caloriesPerGram.toFixed(3)} kcal/g</p>
-            </div>
-        </div>
-        
-        <div class="food-recommendation">
-            <h3>Wet Food Recommendation: ${results.wetFood.grams} grams per day</h3>
-            <div class="recommendation-details">
-                <p><strong>Food(s):</strong> ${results.wetFood.names.join(', ')}</p>
-                <p><strong>Portion of daily intake:</strong> ${results.wetPercent ? Math.round(results.wetPercent) : 50}%</p>
-                <p><strong>Energy density:</strong> ${results.wetFood.caloriesPerGram.toFixed(3)} kcal/g</p>
-            </div>
-        </div>
-        
+        ${foodRecommendationHtml('Dry', results.dryFood)}
+        ${foodRecommendationHtml('Wet', results.wetFood)}
+
         <div class="result-item feeding-advice">
             <p class="result-title">Feeding Schedule and Tips:</p>
             <ul class="feeding-tips">
@@ -865,7 +769,7 @@ function displayResults(results) {
                 <li>Make adjustments to portion sizes based on your cat's weight trends.</li>
             </ul>
         </div>
-        
+
         <div class="result-item">
             <p class="result-title">Note:</p>
             <p>This is a general recommendation. Always consult with your veterinarian for personalized advice for your cat's specific needs.</p>
@@ -909,68 +813,29 @@ function resetApp() {
     catData = {};
     dryFoods = [];
     wetFoods = [];
+    lastCalculatedResults = null;
+    foodDistributionSlider.value = DEFAULT_WET_SHARE_PERCENT;
+    updateTargetWeightVisibility();
     
     // Update UI
     updateUI();
 }
 
 // Food Distribution Functions
+// Moving the slider recalculates the portions straight away.
 function updateDistributionDisplay() {
-    const wetPercent = foodDistributionSlider.value;
-    const dryPercent = 100 - wetPercent;
-    
-    wetFoodPercentage.textContent = wetPercent;
-    dryFoodPercentage.textContent = dryPercent;
-    
-    // Update slider background gradient
-    foodDistributionSlider.style.background = `linear-gradient(to right, #4a90e2 0%, #4a90e2 ${wetPercent}%, #2c3e50 ${wetPercent}%, #2c3e50 100%)`;
-    
-    // Show recalculate button if value is different from initial (50)
-    if (wetPercent !== 50) {
-        recalculateBtn.classList.add('visible');
-    } else {
-        recalculateBtn.classList.remove('visible');
+    if (lastCalculatedResults) {
+        calculateResults();
     }
 }
 
-function recalculateWithNewDistribution() {
-    if (!lastCalculatedResults) return;
-    
-    const wetPercent = parseInt(foodDistributionSlider.value) / 100;
-    const dryPercent = 1 - wetPercent;
-    
-    // Recalculate with new distribution
-    const dailyCalories = lastCalculatedResults.dailyCalories;
-    const wetFoodCalories = dailyCalories * wetPercent;
-    const dryFoodCalories = dailyCalories * dryPercent;
-    
-    // Get the stored food results
-    const dryFoodResult = lastCalculatedResults.dryFoodResult;
-    const wetFoodResult = lastCalculatedResults.wetFoodResult;
-    
-    // Recalculate amounts based on new distribution
-    if (dryFoodResult) {
-        const avgCaloriesPer100g = dryFoodResult.caloriesPerGram * 100;
-        const newDryFoodGrams = (dryFoodCalories / avgCaloriesPer100g) * 100;
-        dryFoodResult.grams = Math.round(newDryFoodGrams);
-        dryFoodResult.calories = dryFoodCalories.toFixed(1);
+function updateTargetWeightVisibility() {
+    const status = document.getElementById('weight-status').value;
+    const show = status === 'overweight' || status === 'underweight';
+    document.getElementById('target-weight-group').style.display = show ? '' : 'none';
+    if (!show) {
+        document.getElementById('target-weight').value = '';
     }
-    
-    if (wetFoodResult) {
-        const avgCaloriesPer100g = wetFoodResult.caloriesPerGram * 100;
-        const newWetFoodGrams = (wetFoodCalories / avgCaloriesPer100g) * 100;
-        wetFoodResult.grams = Math.round(newWetFoodGrams);
-        wetFoodResult.calories = wetFoodCalories.toFixed(1);
-    }
-    
-    // Display updated results
-    displayResults({
-        dailyCalories,
-        dryFood: dryFoodResult,
-        wetFood: wetFoodResult,
-        wetPercent: wetPercent * 100,
-        dryPercent: dryPercent * 100
-    });
 }
 
 // Initialize the app

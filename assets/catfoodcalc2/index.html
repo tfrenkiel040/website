@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cat Food Calculator v2</title>
+    <title>Cat Food Calculator</title>
     <link rel="stylesheet" href="/assets/catfoodcalc2/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <base href="/assets/catfoodcalc2/">
@@ -41,6 +41,17 @@
                     <p>Cat Food Calculator helps you determine the optimal amount of food for your cat.</p>
                     <p>You'll provide information about your cat and the food you feed them, and we'll calculate a balanced feeding plan. Make sure to weigh your cat before starting, so you know their current weight.</p>
                     <button id="start-btn" class="btn start-btn">Get Started</button>
+
+                    <div class="app-promo">
+                        <div class="app-promo-text">
+                            <strong>Now also an Android app</strong>
+                            <span>Save your cats and foods, and get portions per meal. Free, no ads, no account.</span>
+                        </div>
+                        <a class="play-button" href="https://play.google.com/store/apps/details?id=com.frenkiel.catfoodcalculator" target="_blank" rel="noopener">
+                            <i class="fab fa-google-play"></i>
+                            <span><small>Get it on</small>Google Play</span>
+                        </a>
+                    </div>
                     
                     <div class="disclaimer-box">
                         <h3>Important Notes</h3>
@@ -49,6 +60,7 @@
                             <li>Some specific breeds may have special dietary needs not accounted for in this calculator.</li>
                             <li>This tool provides a starting point for feeding recommendations. Adjustments may be needed based on your cat's individual response.</li>
                             <li>Cats with severe overweight conditions should receive specific advice from a veterinarian.</li>
+                            <li>You can enter dry food, wet food, or both.</li>
                         </ul>
                     </div>
                     
@@ -97,19 +109,25 @@
                         </label>
                         <select id="weight-status" required>
                             <option value="">Select...</option>
-                            <option value="overweight">Overweight</option>
-                            <option value="underweight">Underweight</option>
+                            <option value="underweight">Slightly Underweight</option>
                             <option value="ideal">Ideal Weight</option>
+                            <option value="overweight">Overweight (Otherwise Healthy)</option>
                         </select>
+                    </div>
+
+                    <div class="form-group" id="target-weight-group" style="display: none;">
+                        <label for="target-weight">Target Weight (optional):</label>
+                        <input type="number" id="target-weight" min="0" step="0.1">
+                        <small class="form-hint">The healthy weight your vet advised, in the same unit as the current weight. If you fill this in, the calculation uses it instead of the current weight.</small>
                     </div>
                     
                     <div class="form-group">
                         <label for="activity-level">Activity Level:</label>
                         <select id="activity-level" required>
                             <option value="">Select...</option>
-                            <option value="sleepy">Couch Potato</option>
-                            <option value="active">Playful Indoor</option>
-                            <option value="outdoor">Outdoor</option>
+                            <option value="sleepy">Low activity / mostly resting</option>
+                            <option value="active">Active indoor</option>
+                            <option value="outdoor">Active outdoor</option>
                         </select>
                     </div>
                     
@@ -117,8 +135,8 @@
                         <label for="cat-age">Age Category:</label>
                         <select id="cat-age" required>
                             <option value="">Select...</option>
-                            <option value="young-adult">Young Adult (1-7 years)</option>
-                            <option value="early-senior">Mature Adult (7-12 years)</option>
+                            <option value="young-adult">Young Adult (1–6 years)</option>
+                            <option value="early-senior">Mature Adult (7–11 years)</option>
                             <option value="senior">Senior (12+ years)</option>
                         </select>
                     </div>
@@ -140,7 +158,7 @@
                 <div class="food-intro">
                     <h2>Food Information</h2>
                     <p class="food-intro-text">Please enter information about the food you are feeding your cat. You can find these details on your cat food packaging label or online.</p>
-                    <p class="food-intro-text">You'll need at least one dry food and one wet food option. </p>
+                    <p class="food-intro-text">Fill in the dry food, the wet food, or both. Leave the one you don't feed empty.</p>
                 </div>
                 
                 <div id="food-forms-container">
@@ -189,16 +207,13 @@
                     <h3>Adjust Food Distribution</h3>
                     <div class="slider-container">
                         <div class="slider-labels">
-                            <span>Wet</span>
-                            <span>Dry</span>
+                            <span>More dry</span>
+                            <span>More wet</span>
                         </div>
-                        <input type="range" id="food-distribution-slider" min="0" max="100" value="50" class="slider">
+                        <input type="range" id="food-distribution-slider" min="0" max="100" value="35" class="slider">
                         <div class="distribution-display">
-                            <p>Wet Food: <span id="wet-food-percentage">50</span>% | Dry Food: <span id="dry-food-percentage">50</span>%</p>
+                            <p>Wet Food: <span id="wet-food-percentage">35</span>% | Dry Food: <span id="dry-food-percentage">65</span>% of daily calories</p>
                         </div>
-                        <button type="button" id="recalculate-btn" class="btn btn-small">
-                            <i class="fas fa-sync-alt"></i> Recalculate
-                        </button>
                     </div>
                 </div>
                 
@@ -215,6 +230,17 @@
                     <a href="#" id="results-prev-link"><i class="fas fa-arrow-left"></i> Back to Food Info</a>
                 </div>
                 
+                <div class="app-promo app-promo-results">
+                    <div class="app-promo-text">
+                        <strong>Keep this plan on your phone</strong>
+                        <span>The free Android app remembers your cats and foods and shows the grams for each meal.</span>
+                    </div>
+                    <a class="play-button" href="https://play.google.com/store/apps/details?id=com.frenkiel.catfoodcalculator" target="_blank" rel="noopener">
+                        <i class="fab fa-google-play"></i>
+                        <span><small>Get it on</small>Google Play</span>
+                    </a>
+                </div>
+
                 <div class="feedback-link">
                     <p><a href="/catfood-calculator-feedback/" target="_blank"><i class="fas fa-comment-dots"></i> Give Feedback & Improve the Calculator</a></p>
                 </div>
@@ -252,7 +278,7 @@
                 <label>Nutritional Information (%):</label>
                 <div class="nutrition-grid">
                     <div class="nutrition-item">
-                        <label for="liquid-percent">Liquid:</label>
+                        <label for="liquid-percent">Moisture:</label>
                         <input type="number" class="liquid-percent" min="0" max="100" step="0.1" required>
                     </div>
                     <div class="nutrition-item">
@@ -264,11 +290,11 @@
                         <input type="number" class="fat-percent" min="0" max="100" step="0.1" required>
                     </div>
                     <div class="nutrition-item">
-                        <label for="fibre-percent">Fibre:</label>
+                        <label for="fibre-percent">Crude fibre:</label>
                         <input type="number" class="fibre-percent" min="0" max="100" step="0.1" required>
                     </div>
                     <div class="nutrition-item">
-                        <label for="ash-percent">Ash:</label>
+                        <label for="ash-percent">Crude ash:</label>
                         <input type="number" class="ash-percent" min="0" max="100" step="0.1" required>
                     </div>
                     <div class="nutrition-item">
@@ -276,18 +302,29 @@
                         <input type="number" class="carb-percent" disabled>
                     </div>
                 </div>
+                <small class="form-hint">Crude ash is also called ash or inorganic matter. If it is not stated, try 2–3% for wet food or 6–8% for dry food.</small>
+                <p class="analysis-warning"></p>
+            </div>
+            <div class="form-group">
+                <label>Energy on the packaging (optional):</label>
+                <div class="label-kcal-wrapper">
+                    <input type="number" class="label-kcal" min="0" max="700" step="0.1">
+                    <span>kcal per 100 g</span>
+                </div>
+                <small class="form-hint">If the packaging states the energy (metabolizable energy, ME), enter it here and it is used instead of the estimate.</small>
+                <p class="energy-readout"></p>
             </div>
             <div class="form-group test-mode-section">
                 <details class="test-mode-details">
                     <summary class="test-mode-header">
-                        <span class="test-mode-label">Test Mode</span>
+                        <span class="test-mode-label">Try an example food</span>
                         <i class="fas fa-flask test-mode-icon"></i>
-                        <span class="tooltip" title="Developer feature for quick testing of pre-defined foods">?</span>
+                        
                     </summary>
                     <div class="test-mode-content">
-                        <p class="test-mode-description">Quick input options for development testing. For real use, please enter your cat's actual food details above.</p>
+                        <p class="test-mode-description">Pick an example to see how it works. For a real feeding plan, enter the values from your own cat's food.</p>
                         <select class="food-selection">
-                            <option value="custom">Enter details manually (recommended)</option>
+                            <option value="custom">Enter my own food</option>
                             <!-- Options will be added dynamically based on food type -->
                         </select>
                     </div>

@@ -4,6 +4,13 @@ title: "Cat Food Calculator v2"
 permalink: /catfood-calculator-v2/
 redirect_from:
   - /catfood-calculator/
+  # Old copies of the calculator, removed December 2026
+  - /Catfoodcalc/
+  - /Catfoodcalc/documentation.html
+  - /Catfoodcalc2/
+  - /Catfoodcalc2/documentation.html
+  - /assets/catfoodcalc/
+  - /assets/catfoodcalc/documentation.html
 ---
 
 <div id="cat-food-calculator-wrapper">

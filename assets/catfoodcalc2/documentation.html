@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cat Food Calculator v2 - Documentation</title>
+    <title>Cat Food Calculator - Documentation</title>
     <link rel="stylesheet" href="/assets/catfoodcalc2/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <base href="/assets/catfoodcalc2/">
@@ -105,97 +105,88 @@
     <div class="content">
         <h1>Cat Food Calculator Documentation</h1>
 
+        <div class="note" style="background:#eef6f0;border-left-color:#28a745;">
+            <h3 style="margin-top:0;">Also available as an Android app</h3>
+            <p>The app uses exactly the same calculations, remembers your cats and foods, and shows the grams for each meal. <a href="https://play.google.com/store/apps/details?id=com.frenkiel.catfoodcalculator" target="_blank" rel="noopener">Get Cat Food Calculator on Google Play</a>.</p>
+        </div>
+
         <h2>Features</h2>
         <ul>
-            <li><strong>Cat Information Collection:</strong> Input your cat's name, neutering status, weight status, activity level, age category, and current weight.</li>
-            <li><strong>Food Information Management:</strong> Add multiple dry and wet food options with detailed nutritional breakdowns.</li>
-            <li><strong>Automatic Calculations:</strong>
-                <ul>
-                    <li>Calculates carbohydrate content (NFE) automatically based on other nutritional values.</li>
-                    <li>Determines daily caloric needs based on cat's characteristics.</li>
-                    <li>Recommends portion sizes for a balanced diet with adjustable wet/dry food distribution.</li>
-                </ul>
-            </li>
-            <li><strong>Customizable Food Distribution:</strong> Adjust the percentage of wet and dry food using an interactive slider.</li>
-            <li><strong>User-Friendly Interface:</strong> Step-by-step process with a progress indicator.</li>
-            <li><strong>Print Functionality:</strong> Print your feeding recommendations for easy reference.</li>
+            <li><strong>Cat information:</strong> name, weight (kg or lb), neutering status, weight status, an optional target weight, activity level and age category.</li>
+            <li><strong>Food information:</strong> dry food, wet food, or both, with the analysis from the packaging. Up to two foods of each type.</li>
+            <li><strong>Automatic calculations:</strong> the cat's daily energy need, the energy in each food, and the grams to feed per day.</li>
+            <li><strong>Adjustable wet/dry split:</strong> a slider sets the share of daily calories that comes from wet food. It starts at 35%.</li>
+            <li><strong>Print:</strong> print the feeding plan for reference.</li>
         </ul>
 
-        <h2>Calorie Calculation</h2>
-        <p>The daily caloric needs are calculated based on a comprehensive formula that accounts for multiple factors:</p>
+        <h2>Daily Energy Need</h2>
+        <p>The calculation follows the FEDIAF 2025 Nutritional Guidelines (section 7.2.4.2): energy factor × (weight in kg)<sup>0.67</sup>, in kcal per day.</p>
 
-        <h3>1. Base Calculation</h3>
+        <h3>1. Energy factor</h3>
         <div class="example">
+            <p><strong>Neutered/spayed cats:</strong></p>
+            <ul>
+                <li>Low activity / mostly resting: 52</li>
+                <li>Active indoor: 63</li>
+                <li>Active outdoor: 80</li>
+            </ul>
             <p><strong>Intact cats:</strong></p>
             <ul>
-                <li>Outdoor cat: 100 × (weight in kg)^0.67</li>
-                <li>Playful indoor cat: 90 × (weight in kg)^0.67</li>
-                <li>Couch potato: 85 × (weight in kg)^0.67</li>
-            </ul>
-            <p><strong>Neutered/Spayed cats:</strong></p>
-            <ul>
-                <li>Outdoor cat: 75 × (weight in kg)^0.67</li>
-                <li>Playful indoor cat: 62.5 × (weight in kg)^0.67</li>
-                <li>Couch potato: 52 × (weight in kg)^0.67</li>
+                <li>Low activity / mostly resting: 75</li>
+                <li>Active indoor: 95</li>
+                <li>Active outdoor: 100</li>
             </ul>
         </div>
+        <p>FEDIAF gives 52–75 for neutered and/or indoor cats and 100 for active cats. The values in between (63, 80 and 95) are choices made for this calculator, on the careful side to avoid overfeeding.</p>
 
-        <h3>2. Age Adjustment</h3>
+        <h3>2. Overweight cats</h3>
         <ul>
-            <li>Young Adult (1-7 years): × 1.0 (no adjustment)</li>
-            <li>Mature Adult (7-12 years): × 0.95 (slightly reduced needs)</li>
-            <li>Senior (12+ years): × 1.05 (slightly increased needs)</li>
+            <li>An overweight cat never gets an energy factor above 75, whatever activity level is chosen.</li>
+            <li>If you enter a target weight, the calculation uses the target weight instead of the current weight.</li>
+            <li>Without a target weight: × 0.9.</li>
         </ul>
 
-        <h3>3. Weight Status Adjustment</h3>
+        <h3>3. Underweight cats</h3>
         <ul>
-            <li>Overweight: × 0.9 (for weight loss)</li>
-            <li>Underweight: × 1.1 (for weight gain)</li>
-            <li>Ideal weight: × 1.0 (for maintenance)</li>
+            <li>If you enter a target weight, the calculation uses the target weight.</li>
+            <li>Without a target weight: × 1.1.</li>
         </ul>
 
-        <h2>Food Energy Calculation</h2>
-        <p>The caloric content (metabolizable energy) of each food is calculated in two steps:</p>
-
-        <h3>1. NFE (Nitrogen Free Extract) Calculation</h3>
-        <div class="example">
-            <p>NFE represents the carbohydrate content</p>
-            <p><strong>Formula:</strong> NFE% = 100% - (Moisture% + Protein% + Fat% + Fibre% + Ash%)</p>
-            <p><strong>Example:</strong> If a dry food has 10% moisture, 30% protein, 15% fat, 3% fibre, and 7% ash:</p>
-            <pre>NFE = 100 - (10 + 30 + 15 + 3 + 7) = 35%</pre>
-        </div>
-
-        <h3>2. Energy Density Calculation</h3>
-        <p>Using the Modified Atwater factors for pet foods:</p>
+        <h3>4. Age</h3>
         <ul>
-            <li>Protein: 3.5 kcal/g</li>
-            <li>Fat: 8.5 kcal/g</li>
-            <li>NFE (carbohydrates): 3.5 kcal/g</li>
+            <li>Young Adult (1–6 years) and Mature Adult (7–11 years): no adjustment</li>
+            <li>Senior (12+ years): × 1.05</li>
         </ul>
 
         <div class="example">
-            <p><strong>Complete formula:</strong></p>
-            <pre>Energy (kcal/100g) = (Protein% × 3.5) + (Fat% × 8.5) + (NFE% × 3.5)</pre>
-            <p><strong>Example calculation</strong> for the dry food above:</p>
+            <p><strong>Example:</strong> a neutered, active indoor cat of 5 kg at ideal weight:</p>
+            <pre>63 × 5^0.67 = 185 kcal per day</pre>
+        </div>
+
+        <h2>Food Energy</h2>
+        <p>If you enter the energy stated on the packaging (kcal per 100 g), that value is used. Otherwise the energy is estimated from the analysis with the four-step equation for prepared cat food in FEDIAF 2025 (Annex 7.2.2.2). All percentages are as printed on the label.</p>
+
+        <div class="example">
+            <pre>1. Carbohydrates (NFE) = 100 − (moisture + protein + fat + crude fibre + crude ash)
+2. Gross energy        = 5.7 × protein + 9.4 × fat + 4.1 × (NFE + crude fibre)
+3. Digestibility (%)   = 87.9 − 0.88 × crude fibre as % of dry matter
+4. Digestible energy   = gross energy × digestibility / 100
+5. Metabolizable energy = digestible energy − 0.77 × protein   (kcal per 100 g)</pre>
+            <p><strong>Example:</strong> a dry food with 10% moisture, 46% protein, 11% fat, 5.1% crude fibre and 8.9% crude ash:</p>
             <ul>
-                <li>Protein contribution: 30% × 3.5 = 105 kcal</li>
-                <li>Fat contribution: 15% × 8.5 = 127.5 kcal</li>
-                <li>NFE contribution: 35% × 3.5 = 122.5 kcal</li>
-                <li>Total: 355 kcal/100g or 3.55 kcal/g</li>
+                <li>NFE = 100 − 81 = 19%</li>
+                <li>Gross energy = 262.2 + 103.4 + 98.8 = 464.4</li>
+                <li>Crude fibre in dry matter = 5.1 × 100 / 90 = 5.67%, so digestibility = 82.9%</li>
+                <li>Digestible energy = 385.1; metabolizable energy = 385.1 − 35.4 = <strong>349.6 kcal per 100 g</strong></li>
             </ul>
         </div>
 
-        <h3>Why Modified Atwater Factors?</h3>
+        <h2>Portions</h2>
         <ul>
-            <li>Standard Atwater factors (4/9/4) are based on human food digestibility</li>
-            <li>Modified factors (3.5/8.5/3.5) account for:
-                <ul>
-                    <li>Lower digestibility of pet foods</li>
-                    <li>Different processing methods</li>
-                    <li>Varying ingredient quality</li>
-                </ul>
-            </li>
-            <li>These factors are recommended by AAFCO and FEDIAF for pet food calculations</li>
+            <li>With one food, all daily calories come from that food.</li>
+            <li>With dry and wet food, the slider sets the share of calories from wet food; the rest comes from dry food.</li>
+            <li>Grams per day = calories for that food × 100 / its kcal per 100 g.</li>
+            <li>Two foods of the same type are fed half and half by weight.</li>
         </ul>
 
         <div class="note">
