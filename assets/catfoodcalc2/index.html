@@ -282,6 +282,7 @@
             </div>
             <div class="form-group">
                 <label>Nutritional Information (%):</label>
+                <small class="form-hint">Not needed if you enter the energy from the packaging below.</small>
                 <div class="nutrition-grid">
                     <div class="nutrition-item">
                         <label for="liquid-percent">Moisture:</label>
@@ -317,7 +318,8 @@
                     <input type="number" class="label-kcal" min="0" max="700" step="0.1">
                     <span>kcal per 100 g</span>
                 </div>
-                <small class="form-hint">If the packaging states the energy (metabolizable energy, ME), enter it here and it is used instead of the estimate.</small>
+                <small class="form-hint">If the packaging states the energy (metabolizable energy, ME), enter it here and it is used instead of the estimate. Shown as kcal/kg? Divide by 10.</small>
+                <p class="us-label-hint"><strong>US label?</strong> A "guaranteed analysis" lists minimums and maximums, not the real contents. An estimate from it can come out about 20% too low, which means too much food. Enter the energy from the pack here instead.</p>
                 <p class="energy-readout"></p>
             </div>
             <div class="form-group test-mode-section">

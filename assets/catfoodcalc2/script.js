@@ -196,7 +196,9 @@ if (typeof module !== 'undefined' && module.exports) {
     };
 }
 
-// Example foods (same values as the app's built-in examples where they overlap)
+// Example foods. Values come from the packaging or the manufacturer and must
+// be checked against the current pack. `labelKcalPer100g` is the energy printed
+// on the packaging; foods without a full analysis carry only that.
 const predefinedDryFoods = [
     {
         name: "Purizon Adult Sterilised Grain-Free Chicken & Fish",
@@ -205,7 +207,15 @@ const predefinedDryFoods = [
     {
         name: "Feringa Adult Cold-Pressed Chicken",
         liquidPercent: 10.0, proteinPercent: 57.8, fatPercent: 15.8, fibrePercent: 3.3, ashPercent: 8.3
-    }
+    },
+    // Listed without moisture or energy; moisture is the usual 10% assumed
+    // for dry food.
+    {
+        name: "Whiskas 1+ Brokken met Rund",
+        liquidPercent: 10.0, proteinPercent: 30.0, fatPercent: 11.5, fibrePercent: 1.9, ashPercent: 9.1
+    },
+    // States the energy but not the moisture, so it uses the printed energy only.
+    { name: "Perfect Fit Adult 1+ rijk aan Kip", labelKcalPer100g: 386 }
 ];
 
 const predefinedWetFoods = [
@@ -216,6 +226,20 @@ const predefinedWetFoods = [
     {
         name: "Animonda Carny Beef & Chicken",
         liquidPercent: 79.0, proteinPercent: 11.5, fatPercent: 6.5, fibrePercent: 0.5, ashPercent: 1.8
+    },
+    {
+        name: "Whiskas 1+ Classic Selectie in Saus",
+        liquidPercent: 84.8, proteinPercent: 7.5, fatPercent: 4.0, fibrePercent: 0.35, ashPercent: 1.6,
+        labelKcalPer100g: 71
+    },
+    {
+        name: "Sheba Classics Paté met Kip",
+        liquidPercent: 82.5, proteinPercent: 9.5, fatPercent: 5.0, fibrePercent: 0.3, ashPercent: 2.0,
+        labelKcalPer100g: 83.5
+    },
+    {
+        name: "AH Paté Zalm",
+        liquidPercent: 83.0, proteinPercent: 8.5, fatPercent: 5.0, fibrePercent: 0.4, ashPercent: 2.5
     }
 ];
 
@@ -388,8 +412,8 @@ function validateAndCalculateResults() {
     }
 
     for (const food of [...dryFoods, ...wetFoods]) {
-        if (!food.complete) {
-            alert(`Please fill in moisture, protein, fat, crude fibre and crude ash for "${food.name}".`);
+        if (!food.complete && !food.labelKcalPer100g) {
+            alert(`"${food.name}": fill in moisture, protein, fat, crude fibre and crude ash, or enter the energy from the packaging.`);
             return;
         }
         const problem = validateFoodAnalysis(food);
@@ -555,9 +579,7 @@ function addFoodForm(container, count, foodType) {
     
     const updateCarbs = () => {
         const food = getFoodDataFromForm(foodForm);
-        const anyValue = [proteinInput, fatInput, fibreInput, ashInput].some(input => input.value !== '');
-
-        carbInput.value = anyValue ? food.carbPercent.toFixed(1) : '';
+        carbInput.value = food.complete ? food.carbPercent.toFixed(1) : '';
 
         if (food.labelKcalPer100g) {
             energyReadout.textContent = `Energy used: ${food.labelKcalPer100g.toFixed(1)} kcal per 100 g (from the packaging)`;
@@ -602,13 +624,13 @@ function addFoodForm(container, count, foodType) {
             const selectedFood = predefinedFoods[parseInt(selectedValue)];
             nameInput.value = selectedFood.name;
             nameInput.readOnly = true; // Make name field read-only for predefined foods
-            liquidInput.value = selectedFood.liquidPercent;
-            proteinInput.value = selectedFood.proteinPercent;
-            fatInput.value = selectedFood.fatPercent;
-            fibreInput.value = selectedFood.fibrePercent;
-            ashInput.value = selectedFood.ashPercent;
-            
-            labelKcalInput.value = '';
+            const valueOrBlank = value => (value === undefined ? '' : value);
+            liquidInput.value = valueOrBlank(selectedFood.liquidPercent);
+            proteinInput.value = valueOrBlank(selectedFood.proteinPercent);
+            fatInput.value = valueOrBlank(selectedFood.fatPercent);
+            fibreInput.value = valueOrBlank(selectedFood.fibrePercent);
+            ashInput.value = valueOrBlank(selectedFood.ashPercent);
+            labelKcalInput.value = valueOrBlank(selectedFood.labelKcalPer100g);
             updateCarbs();
         }
     });

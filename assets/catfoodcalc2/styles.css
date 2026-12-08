@@ -1095,3 +1095,13 @@ input:focus, select:focus {
         display: none !important;
     }
 }
+
+.us-label-hint {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background-color: #fff3e0;
+    border-left: 4px solid #ff9800;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: #444;
+}
