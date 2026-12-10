@@ -18,7 +18,7 @@ Before, I would have created a card on our Notion board and asked our developer 
 
 ## When did my chatbot become an agent?
 
-In the summer of 2025, I was [skeptical about AI agents](/ai/2025/06/14/ai-agents-accountability.html). My main worry was accountability. An agent can make decisions, but someone still has to answer for the results. I also had a hard time imagining what working with agents would look like in practice, and I wasn't sure all the new agent startups would survive. Relay.app, for one, didn't.
+In the summer of 2025, I was [skeptical about AI agents](/ai/2025/06/14/ai-agents-accountability.html). My main worry was accountability. An agent can make decisions, but someone still has to answer for the results. I also had a hard time imagining what working with agents would look like in practice, and I wasn't sure all the new agent startups would survive.
 
 What I was missing is that the chatbots we were already using were turning into agents. For me, it happened gradually. The chatbot I was already using could suddenly create Google Docs, build software and web apps, and analyze our website data through the Funnel MCP, which gives it access to our Google Analytics data.
 
@@ -30,9 +30,11 @@ I can't point to the day I stopped using a chatbot and started using an agent. B
 
 At the end of that 2025 post, I said I wanted to start small and build my own agents. This is what that turned into.
 
-My starting point was something called funnel-copilot, built by my colleague Kim Frithiof. He presented it at a lunch-and-learn and shared starter files that others could use. I took those files, made changes, and gradually turned the setup into something that works for me.
+The first thing I did was build one agent that runs every day and flags what is worth my attention in our web data. It lived on my computer, and I made it in the terminal. I wrote about it in [this LinkedIn post](https://www.linkedin.com/feed/update/urn:li:activity:7465055511147720704/){:target="_blank" rel="noopener noreferrer"}.
 
-I work in Claude Code throughout the day. It's the interface I use to talk to my agent, work with files, and use the tools connected to my setup.
+Later I started using something called funnel-copilot, built by my colleague Kim Frithiof. He presented it at a lunch-and-learn and shared starter files that others could use. I took those files, made changes, and gradually turned the setup into something that works for me.
+
+That's when Claude Code became the agent. I work in Claude Code throughout the day. It's the interface I use to talk to my agent, work with files, and use the tools connected to my setup.
 
 The idea is based on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): keep source material in files, and let an AI maintain a wiki that connects and summarizes what is in those sources.
 
@@ -73,3 +75,5 @@ Sometimes my agent is a bit too eager: I ask a question, and it starts doing thi
 I'm very happy with the setup. My agent knows the context of my work, helps me do things I couldn't do on my own, and leaves me in charge of the result.
 
 How are you using agents in your work? And what can you do now that you couldn't do before? I'd love to hear about it. Feel free to reach out to me on [LinkedIn](https://www.linkedin.com/in/thomasfrenkiel/).
+
+PS. One tool I was hearing a lot about was Relay.app, and in the summer of 2026 it stopped operating.
