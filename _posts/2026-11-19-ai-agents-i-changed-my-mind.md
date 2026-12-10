@@ -34,9 +34,11 @@ The first thing I did was build one agent that runs every day and flags what is 
 
 Later I started using something called funnel-copilot, built by my colleague Kim Frithiof. He presented it at a lunch-and-learn and shared starter files that others could use. I took those files, made changes, and gradually turned the setup into something that works for me.
 
-That's when Claude Code became the agent. I work in Claude Code throughout the day. It's the interface I use to talk to my agent, work with files, and use the tools connected to my setup.
+That's when Claude Code became the agent I work with throughout the day. It's how I talk through a task, work with files, and use the tools connected to my setup.
 
 The idea is based on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): keep source material in files, and let an AI maintain a wiki that connects and summarizes what is in those sources.
+
+### The folder
 
 My setup is a folder on my computer. The main parts look roughly like this:
 
@@ -54,11 +56,21 @@ The `context` folder contains source documents and notes, as well as a wiki that
 
 The context also keeps itself up to date. When I give the agent a new company strategy or priorities document, or a transcript from a meeting, it knows to update the relevant wiki files without me having to ask. The source documents stay in the folder, and the wiki brings together what the agent has learned from them. The next time I ask a question, that new information is already part of the context it can use.
 
-Then there are the skills. A skill is a set of instructions for a task I do repeatedly. My most-used one is `/today`. I run it every day to get a briefing that brings together my calendar, weekly notes, and relevant open work. I also have a skill for writing internal updates for our website-updates Slack channel, and another for making code changes to the website, which is how I sometimes make pull requests myself.
+### Skills
 
-I also have scheduled tasks in Claude. Every week, one task checks Slack for product updates that have shipped. It uses a skill to tell me which updates are relevant to my work and whether there are pages on the website I should update.
+A skill is a set of instructions for a task I do repeatedly. My most-used one is `/today`. I run it every day to get a briefing that brings together my calendar, weekly notes, and relevant open work. I also have a skill for writing internal updates for our website-updates Slack channel, and another for making code changes to the website, which is how I sometimes make pull requests myself.
 
-Finally, there are the connections to other tools. These include Google Calendar, Notion, Slack, and the Funnel MCP. For example, I can ask a question about our website data and have the agent use Funnel to analyze it.
+### Scheduled tasks
+
+I have a few scheduled tasks in Claude. For example, every week one task checks Slack for product updates that have shipped. It uses a skill to tell me which updates are relevant to my work and whether there are pages on the website I should update.
+
+### Connections to other tools
+
+These include Google Calendar, Notion, Slack, the Funnel MCP, and the HubSpot MCP. For example, I can ask a question about our website data and have the agent use Funnel to analyze it.
+
+Since we installed it, the HubSpot MCP has become a big part of how I update the site. I can edit pages right from Claude Code, so I don't have to go into the website CMS anymore. That saves a lot of time on simple changes, like replacing old G2 badges with the new one, or updating a product feature name when we have a new name for it.
+
+### Where to start
 
 You don't need to recreate all of this at once. A useful starting point could be a folder with a short document about your role and working preferences, a weekly note, and instructions for one task you repeat. Then add to it when you notice yourself explaining the same context or process again.
 
@@ -75,5 +87,3 @@ Sometimes my agent is a bit too eager: I ask a question, and it starts doing thi
 I'm very happy with the setup. My agent knows the context of my work, helps me do things I couldn't do on my own, and leaves me in charge of the result.
 
 How are you using agents in your work? And what can you do now that you couldn't do before? I'd love to hear about it. Feel free to reach out to me on [LinkedIn](https://www.linkedin.com/in/thomasfrenkiel/).
-
-PS. One tool I was hearing a lot about was Relay.app, and in the summer of 2026 it stopped operating.
