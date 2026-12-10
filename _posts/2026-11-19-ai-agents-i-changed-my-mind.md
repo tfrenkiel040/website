@@ -14,21 +14,21 @@ It found an error: the templates were producing broken JSON, so crawlers ignored
 
 The agent asked if it should fix it. It found the relevant code in our website repository, wrote a fix, and tested it. I opened a pull request, our web developer reviewed it, and we merged it. We also found the same bug on 56 of 86 `/connect/` pages and fixed those too. Both fixes are now live. All of this took less than an hour.
 
-Before, I would have created a card on our Notion board and asked our developer to look into it. This time I could do it myself, with the agent's help and a review from our developer. I'm not a developer, and I still got a fix shipped across the site.
+Before, I would have created a card on our Notion board and asked our developer to look into it. Now I could do it myself. I'm not a developer, and I still got a fix shipped across the site.
 
 ## When did my chatbot become an agent?
 
-In 2025, I saw a lot of startups building AI agents, and I was [skeptical](/ai/2025/06/14/ai-agents-accountability.html) about the promise that everything could be fully automated. One company I followed was Relay.app. In July this year, they announced they were shutting down, and the product closed in September.
+In the summer of 2025, I was [skeptical about AI agents](/ai/2025/06/14/ai-agents-accountability.html). My main worry was accountability. An agent can make decisions, but someone still has to answer for the results. I also had a hard time imagining what working with agents would look like in practice, and I wasn't sure all the new agent startups would survive. Relay.app, for one, didn't.
 
-What I didn't expect was how useful agents would become once AI companies gave their existing chatbots more tools.
-
-For me, it happened gradually. The chatbot I was already using could suddenly create Google Docs, build software and web apps, and analyze our website data through the Funnel MCP, which gives it access to our Google Analytics data.
+What I was missing is that the chatbots we were already using were turning into agents. For me, it happened gradually. The chatbot I was already using could suddenly create Google Docs, build software and web apps, and analyze our website data through the Funnel MCP, which gives it access to our Google Analytics data.
 
 At some point, I noticed that I was telling colleagues on the web team things like "my agent wrote this" or "my agent says it's an easy fix." People on my team started talking about their agents too.
 
 I can't point to the day I stopped using a chatbot and started using an agent. But somewhere along the way, the thing I was chatting with became something I could also ask to look things up, work with files, and make changes.
 
 ## What my setup looks like
+
+At the end of that 2025 post, I said I wanted to start small and build my own agents. This is what that turned into.
 
 My starting point was something called funnel-copilot, built by my colleague Kim Frithiof. He presented it at a lunch-and-learn and shared starter files that others could use. I took those files, made changes, and gradually turned the setup into something that works for me.
 
@@ -61,6 +61,8 @@ Finally, there are the connections to other tools. These include Google Calendar
 You don't need to recreate all of this at once. A useful starting point could be a folder with a short document about your role and working preferences, a weekly note, and instructions for one task you repeat. Then add to it when you notice yourself explaining the same context or process again.
 
 ## So what about accountability?
+
+In that 2025 post, I wrote that AI agents have "agency but no accountability." I still think that holds.
 
 An agent can't be accountable for a change to our website. I can, and so can the people who review and merge the work.
 
