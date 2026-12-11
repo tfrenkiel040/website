@@ -20,7 +20,7 @@ Before, I would have created a card on our Notion board and asked our developer 
 
 In the summer of 2025, I was [skeptical about AI agents](/ai/2025/06/14/ai-agents-accountability.html). My main worry was accountability. An agent can make decisions, but someone still has to answer for the results. I also had a hard time imagining what working with agents would look like in practice, and I wasn't sure all the new agent startups would survive.
 
-What I was missing is that the chatbots we were already using were turning into agents. For me, it happened gradually. Suddenly it could create Google Docs, build software and web apps, and analyze our website data through the Funnel MCP, which gives it access to our Google Analytics data.
+What I was missing is that the chatbots we were already using were turning into agents. For me, it happened gradually. Suddenly Claude could create Google Docs, build software and web apps, and analyze our website data through the Funnel MCP, which gives it access to our Google Analytics data.
 
 At some point, I noticed that I was telling colleagues on the web team things like "my agent wrote this" or "my agent says it's an easy fix." People on my team started talking about their agents too.
 
