@@ -14,13 +14,13 @@ It found an error: the templates were producing broken JSON, so crawlers ignored
 
 The agent asked if it should fix it. It found the relevant code in our website repository, wrote a fix, and tested it. I opened a pull request, our web developer reviewed it, and we merged it. We also found the same bug on 56 of 86 `/connect/` pages and fixed those too. Both fixes are now live. All of this took less than an hour.
 
-Before, I would have created a card on our Notion board and asked our developer to look into it. Now I could do it myself. I'm not a developer, and I still got a fix shipped across the site.
+Before, I would have created a card on our Notion board and asked our developer to look into it. Now I can do it myself. I'm not a developer, and I still got a fix shipped across the site.
 
 ## When did my chatbot become an agent?
 
 In the summer of 2025, I was [skeptical about AI agents](/ai/2025/06/14/ai-agents-accountability.html). My main worry was accountability. An agent can make decisions, but someone still has to answer for the results. I also had a hard time imagining what working with agents would look like in practice, and I wasn't sure all the new agent startups would survive.
 
-What I was missing is that the chatbots we were already using were turning into agents. For me, it happened gradually. The chatbot I was already using could suddenly create Google Docs, build software and web apps, and analyze our website data through the Funnel MCP, which gives it access to our Google Analytics data.
+What I was missing is that the chatbots we were already using were turning into agents. For me, it happened gradually. Suddenly it could create Google Docs, build software and web apps, and analyze our website data through the Funnel MCP, which gives it access to our Google Analytics data.
 
 At some point, I noticed that I was telling colleagues on the web team things like "my agent wrote this" or "my agent says it's an easy fix." People on my team started talking about their agents too.
 
@@ -35,8 +35,6 @@ The first thing I did was build one agent that runs every day and flags what is 
 Later I started using something called funnel-copilot, built by my colleague Kim Frithiof. He presented it at a lunch-and-learn and shared starter files that others could use. I took those files, made changes, and gradually turned the setup into something that works for me.
 
 That's when Claude Code became the agent I work with throughout the day. It's how I talk through a task, work with files, and use the tools connected to my setup.
-
-The idea is based on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): keep source material in files, and let an AI maintain a wiki that connects and summarizes what is in those sources.
 
 ### The folder
 
@@ -54,6 +52,8 @@ The `CLAUDE.md` file is an operating manual. It tells the agent what role I want
 
 The `context` folder contains source documents and notes, as well as a wiki that brings information together across those files. The weekly folder holds my plans, decisions, and open actions. Together, they give the agent context about my priorities, my team, and our positioning. When I ask it to help with something, I don't have to explain all of that again.
 
+The wiki is based on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): keep source material in files, and let an AI maintain a wiki that connects and summarizes what is in those sources.
+
 The context also keeps itself up to date. When I give the agent a new company strategy or priorities document, or a transcript from a meeting, it knows to update the relevant wiki files without me having to ask. The source documents stay in the folder, and the wiki brings together what the agent has learned from them. The next time I ask a question, that new information is already part of the context it can use.
 
 ### Skills
@@ -66,7 +66,7 @@ I have a few scheduled tasks in Claude. For example, every week one task checks 
 
 ### Connections to other tools
 
-These include Google Calendar, Notion, Slack, the Funnel MCP, and the HubSpot MCP. For example, I can ask a question about our website data and have the agent use Funnel to analyze it.
+My agent connects to Google Calendar, Notion, Slack, the Funnel MCP, and the HubSpot MCP. For example, I can ask a question about our website data and have the agent use Funnel to analyze it.
 
 Since we installed it, the HubSpot MCP has become a big part of how I update the site. I can edit pages right from Claude Code, so I don't have to go into the website CMS anymore. That saves a lot of time on simple changes, like replacing old G2 badges with the new one, or updating a product feature name when we have a new name for it.
 
