@@ -4,27 +4,32 @@ title: Aside
 permalink: /aside/
 ---
 
-<div class="mw7 center ph3 f4 lh-copy aside-page">
+<div class="mw7 center ph3 aside-page">
   <h1 class="f2 lh-title">Aside</h1>
 
-  <h2 class="f3 lh-title mt4">Cat food calculator</h2>
-  <p>How much an adult cat should eat per day, from its weight and the food you use. <a href="/catfood-calculator-v2/">Open the calculator</a>.</p>
+  <div class="aside-grid">
+    <a class="aside-card" href="/catfood-calculator-v2/">
+      <h2>Cat food calculator</h2>
+      <p>How much an adult cat should eat per day, from its weight and the food you use.</p>
+      <span>Open the calculator</span>
+    </a>
 
-  <h2 class="f3 lh-title mt4">Breathwork</h2>
-  <p>A timer for a breathing pattern. Set the counts, then follow along. <a href="/breathwork/">Start a session</a>.</p>
+    <a class="aside-card" href="/breathwork/">
+      <h2>Breathwork</h2>
+      <p>A timer for a breathing pattern. Set the counts, then follow along.</p>
+      <span>Start a session</span>
+    </a>
 
-  <h2 class="f3 lh-title mt4">Long sentence highlighter</h2>
-  <p>A Chrome extension that marks sentences that have gone on too long. <a href="/long-sentence-highlighter/">About the extension</a>.</p>
+    <a class="aside-card" href="/long-sentence-highlighter/">
+      <h2>Long sentence highlighter</h2>
+      <p>A Chrome extension that marks sentences that have gone on too long.</p>
+      <span>About the extension</span>
+    </a>
 
-  <h2 class="f3 lh-title mt4">Pacman</h2>
-  <p>A small Pacman game with Funnel branding. It only runs on a laptop. <a href="/pacman/">Play</a>.</p>
+    <a class="aside-card" href="/pacman/">
+      <h2>Pacman</h2>
+      <p>A small Pacman game with Funnel branding. It only runs on a laptop.</p>
+      <span>Play</span>
+    </a>
+  </div>
 </div>
-
-<style>
-  .aside-page a {
-    color: #1e40af;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
-  }
-</style>
