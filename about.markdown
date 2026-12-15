@@ -21,50 +21,6 @@ permalink: /about/
 
 <p>Let's chat. Reach out via <a href="https://www.linkedin.com/in/thomasfrenkiel/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
 
-<h2 class="mt5">Continuous learning</h2>
-
-<p>I believe in continuous learning and development. Here are some of the courses I've completed or am currently taking:</p>
-
-<div class="cf">
-  <div class="flex flex-wrap">
-    <!-- Course 1 (newest) -->
-    <div class="w-100 w-50-ns pa2">
-      <div class="pa3 br3 shadow-4" style="background-color: #ee964b; color: white;">
-        <h3 class="f4 mb1">Growth Strategy</h3>
-        <p class="f5 mb0">Reforge</p>
-        <p class="f6 o-70">2025</p>
-      </div>
-    </div>
-    
-    <!-- Course 2 (newest) -->
-    <div class="w-100 w-50-ns pa2">
-      <div class="pa3 br3 shadow-4" style="background-color: #ee964b; color: white;">
-        <h3 class="f4 mb1">Product Discovery Fundamentals</h3>
-        <p class="f5 mb0">Product Talk Academy</p>
-        <p class="f6 o-70">2025</p>
-      </div>
-    </div>
-    
-    <!-- Course 3 -->
-    <div class="w-100 w-50-ns pa2">
-      <div class="pa3 br3 shadow-4" style="background-color: #ee964b; color: white;">
-        <h3 class="f4 mb1">Marketing Strategy</h3>
-        <p class="f5 mb0">Reforge</p>
-        <p class="f6 o-70">2024</p>
-      </div>
-    </div>
-    
-    <!-- Course 4 -->
-    <div class="w-100 w-50-ns pa2">
-      <div class="pa3 br3 shadow-4" style="background-color: #ee964b; color: white;">
-        <h3 class="f4 mb1">MiniMBA in Marketing</h3>
-        <p class="f5 mb0">Marketingweek</p>
-        <p class="f6 o-70">2023</p>
-      </div>
-    </div>
-  </div>
-</div>
-
 </div>
 
 

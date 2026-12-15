@@ -7,7 +7,7 @@ permalink: /contact/
 <div class="mw7 center ph3 f4 lh-copy">
   <h2>Want to get in touch?</h2>
 
-  <p>I'm always happy to meet for coffee if you're in Stockholm, or jump on a Google Meet call to chat.</p>
+  <p>I'm always happy to meet for coffee if you're in Stockholm, or in the Netherlands. I'm often in Eindhoven, Delft, and Amsterdam. We can also jump on a Google Meet call.</p>
   
   <p>The best way to reach me is through <a href="https://www.linkedin.com/in/thomasfrenkiel/" target="_blank" rel="noopener noreferrer">LinkedIn</a>. Feel free to send me a message there.</p>
 
