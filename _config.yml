@@ -18,11 +18,10 @@
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
 
-title: "Thomas Frenkiel | Marketing & Product Management"
+title: "Thomas Frenkiel"
 email: # Add your email if you'd like it public
 description: >- # this means to ignore newlines until "baseurl:"
-  Growth PM based in Stockholm, Sweden. Combining product thinking with marketing expertise
-  to drive acquisition and growth.
+  Web PM at Funnel, in Stockholm.
 baseurl: "" # the subpath of your site
 url: "https://thomasfrenkiel.com" # your domain from CNAME
 linkedin_username: thomasfrenkiel

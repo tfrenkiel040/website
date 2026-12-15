@@ -122,7 +122,8 @@ text-decoration: none;
 
 /* In-post links. app.css sets text-decoration: none on every element,
    and these links inherit the body color, so they read as plain text. */
-.post-content a {
+.post-content a,
+a.aside-link {
     color: #1e40af;
     text-decoration: underline;
     text-decoration-thickness: 1px;

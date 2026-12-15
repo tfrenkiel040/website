@@ -5,10 +5,9 @@ permalink: /about/
 ---
 
 <div class="mw7 center ph3 f4 lh-copy">
-<h2> Growth PM at Funnel</h2>
-        
+<h2>Web PM at Funnel</h2>
 
-<p>I'm Thomas, a Growth PM at Funnel.</p>
+<p>I'm Thomas, a Web PM at Funnel.</p>
 
 <p>I'm responsible for our marketing website, managing it as a product and combining product thinking with marketing insights to drive acquisition.</p>
 
