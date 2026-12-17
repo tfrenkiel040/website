@@ -335,9 +335,25 @@ description: A simple, calming breathing exercise tool to help you relax and foc
 
   /* Session Info (visible during session) */
   .session-info {
-    margin-top: 1.5rem;
+    margin-top: 1rem;
     opacity: 0;
     transition: opacity 0.3s ease;
+  }
+
+  .phase-countdown {
+    min-height: 2.5rem;
+    margin: -0.75rem auto 0.75rem;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #2f6f3e;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .phase-countdown.visible {
+    opacity: 1;
   }
 
   .session-info.visible {
@@ -463,21 +479,21 @@ description: A simple, calming breathing exercise tool to help you relax and foc
       </div>
       <div class="input-group">
         <label for="hold-in">Hold in (sec)</label>
-        <input type="number" id="hold-in" min="0" max="9" value="7">
+        <input type="number" id="hold-in" min="0" max="9" value="4">
       </div>
       <div class="input-group">
         <label for="exhale">Exhale (sec)</label>
-        <input type="number" id="exhale" min="0" max="9" value="8">
+        <input type="number" id="exhale" min="0" max="9" value="4">
       </div>
       <div class="input-group">
         <label for="hold-out">Hold out (sec)</label>
-        <input type="number" id="hold-out" min="0" max="9" value="0">
+        <input type="number" id="hold-out" min="0" max="9" value="4">
       </div>
       <div class="input-group">
         <label for="rounds">Rounds</label>
         <div class="rounds-wrapper">
           <div class="rounds-input-container">
-            <input type="number" id="rounds" min="2" max="99" value="10" class="rounds-number">
+            <input type="number" id="rounds" min="2" max="99" value="6" class="rounds-number">
             <div class="infinity-display" id="infinity-display" style="display: none;">∞</div>
           </div>
           <label class="infinity-toggle">
@@ -492,7 +508,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
     </div>
 
     <div class="pattern-summary" id="pattern-summary">
-      <strong id="pattern-display">4-7-8-0</strong> pattern • <span id="rounds-display">10 rounds</span>
+      <strong id="pattern-display">4-4-4-4</strong> pattern • <span id="rounds-display">6 rounds</span>
     </div>
 
     <button class="btn btn-start" id="start-btn">Start Breathwork</button>
@@ -510,6 +526,9 @@ description: A simple, calming breathing exercise tool to help you relax and foc
       <div class="round-counter" id="round-counter"></div>
     </div>
   </div>
+
+  <!-- Phase Seconds Countdown -->
+  <div class="phase-countdown" id="phase-countdown" aria-live="polite"></div>
 
   <!-- Session Controls -->
   <div class="session-info" id="session-info">
@@ -534,7 +553,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
   let state = {
     phase: 'idle', // 'idle' | 'countdown' | 'inhale' | 'hold-in' | 'exhale' | 'hold-out' | 'complete'
     currentRound: 0,
-    totalRounds: 10,
+    totalRounds: 6,
     isInfinite: false,
     countdownValue: 3,
     timers: []
@@ -549,6 +568,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
     breathingCircle: document.getElementById('breathing-circle'),
     phaseText: document.getElementById('phase-text'),
     countdownNumber: document.getElementById('countdown-number'),
+    phaseCountdown: document.getElementById('phase-countdown'),
     roundCounter: document.getElementById('round-counter'),
     completionMessage: document.getElementById('completion-message'),
     completionText: document.getElementById('completion-text'),
@@ -573,7 +593,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
       holdIn: parseInt(elements.holdInInput.value) || 0,
       exhale: parseInt(elements.exhaleInput.value) || 0,
       holdOut: parseInt(elements.holdOutInput.value) || 0,
-      rounds: parseInt(elements.roundsInput.value) || 10,
+      rounds: parseInt(elements.roundsInput.value) || 6,
       isInfinite: elements.infiniteToggle.checked
     };
   }
@@ -631,6 +651,10 @@ description: A simple, calming breathing exercise tool to help you relax and foc
   function clearAllTimers() {
     state.timers.forEach(timer => clearTimeout(timer));
     state.timers = [];
+    if (state.phaseInterval) {
+      clearInterval(state.phaseInterval);
+      state.phaseInterval = null;
+    }
   }
 
   // Set inputs disabled state
@@ -663,6 +687,8 @@ description: A simple, calming breathing exercise tool to help you relax and foc
     // Reset text
     elements.phaseText.textContent = '';
     elements.countdownNumber.style.display = 'none';
+    elements.phaseCountdown.textContent = '';
+    elements.phaseCountdown.classList.remove('visible');
     elements.roundCounter.textContent = '';
     
     setInputsDisabled(false);
@@ -762,6 +788,29 @@ description: A simple, calming breathing exercise tool to help you relax and foc
       const phase = phases[phaseIndex];
       state.phase = phase.name;
       elements.phaseText.textContent = phase.text;
+
+      // Update per-second phase countdown below the circle
+      if (state.phaseInterval) {
+        clearInterval(state.phaseInterval);
+        state.phaseInterval = null;
+      }
+      if (phase.text !== '···' && phase.duration >= 1) {
+        let remaining = Math.ceil(phase.duration);
+        elements.phaseCountdown.textContent = `${remaining}s`;
+        elements.phaseCountdown.classList.add('visible');
+        state.phaseInterval = setInterval(() => {
+          remaining--;
+          if (remaining > 0) {
+            elements.phaseCountdown.textContent = `${remaining}s`;
+          } else {
+            clearInterval(state.phaseInterval);
+            state.phaseInterval = null;
+          }
+        }, 1000);
+      } else {
+        elements.phaseCountdown.textContent = '';
+        elements.phaseCountdown.classList.remove('visible');
+      }
       
       // Reset circle animation
       elements.breathingCircle.className = 'inner-circle';
@@ -796,6 +845,8 @@ description: A simple, calming breathing exercise tool to help you relax and foc
     clearAllTimers();
     
     elements.phaseText.textContent = '';
+    elements.phaseCountdown.textContent = '';
+    elements.phaseCountdown.classList.remove('visible');
     elements.roundCounter.textContent = '';
     elements.completionText.textContent = `Great job! You completed ${state.currentRound} rounds.`;
     elements.completionMessage.classList.add('show');
