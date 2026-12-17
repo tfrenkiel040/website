@@ -1,0 +1,297 @@
+/* Funnel Pacman — Responsive Desktop & Mobile Styles */
+.fp-game {
+  --fp-green: #013f33;
+  --fp-green-hover: #025446;
+  --fp-coral: #f86c54;
+  --fp-sage: #b9d9b9;
+  --fp-surface: #ffffff;
+  --fp-border: #d7e2dc;
+  --fp-text: #0e131f;
+  --fp-muted: #4a5568;
+
+  font-family: 'Funnel Display', 'Avenir Next', Avenir, -apple-system, BlinkMacSystemFont, sans-serif;
+  max-width: 960px;
+  margin: 0 auto;
+  color: var(--fp-text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fp-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  background: #f5f9f6;
+  border: 1px solid var(--fp-border);
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.fp-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.fp-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+  color: var(--fp-muted);
+}
+
+.fp-stat strong {
+  font-size: 1.1rem;
+  color: var(--fp-green);
+  font-variant-numeric: tabular-nums;
+}
+
+.fp-lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.fp-life-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(from 35deg, transparent 0deg 70deg, #f5b700 70deg 360deg);
+}
+
+.fp-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fp-icon-btn {
+  background: var(--fp-surface);
+  color: var(--fp-green);
+  border: 1px solid var(--fp-border);
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.fp-icon-btn:hover,
+.fp-icon-btn:focus-visible {
+  background: #eaf3ed;
+  border-color: var(--fp-green);
+}
+
+.fp-power-bar-wrap {
+  height: 6px;
+  width: 100%;
+  background: #e5ece8;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.65rem;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.fp-power-bar-wrap.active {
+  opacity: 1;
+}
+
+.fp-power-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1e40af, var(--fp-coral));
+  transition: width 0.08s linear;
+}
+
+.fp-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  background: #ffffff;
+  border: 2px solid var(--fp-green);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(1, 63, 51, 0.1);
+  touch-action: none;
+}
+
+.fp-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.fp-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  text-align: center;
+  z-index: 5;
+  transition: opacity 0.2s ease;
+}
+
+.fp-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.fp-overlay h2 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.35rem, 3.5vw, 2.2rem);
+  color: var(--fp-green);
+}
+
+.fp-overlay p {
+  margin: 0 0 1rem;
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  color: var(--fp-muted);
+  max-width: 34ch;
+}
+
+.fp-primary-btn {
+  background: var(--fp-green);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(1, 63, 51, 0.22);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.fp-primary-btn:hover,
+.fp-primary-btn:focus-visible {
+  background: var(--fp-green-hover);
+  transform: translateY(-1px);
+}
+
+.fp-primary-btn:active {
+  transform: translateY(0);
+}
+
+.fp-primary-btn.coral {
+  background: var(--fp-coral);
+  color: #0e131f;
+}
+
+.fp-primary-btn.coral:hover,
+.fp-primary-btn.coral:focus-visible {
+  background: #e95b43;
+  color: #ffffff;
+}
+
+/* Mobile / Touch D-Pad */
+.fp-controls {
+  display: none;
+  margin-top: 1rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fp-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 60px);
+  grid-template-rows: repeat(3, 56px);
+  gap: 8px;
+  touch-action: manipulation;
+}
+
+.fp-dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f9f6;
+  color: var(--fp-green);
+  border: 2px solid var(--fp-green);
+  border-radius: 14px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.1s ease, transform 0.08s ease;
+}
+
+.fp-dpad-btn:active,
+.fp-dpad-btn.pressed {
+  background: var(--fp-green);
+  color: #ffffff;
+  transform: scale(0.95);
+}
+
+.fp-dpad-up { grid-column: 2; grid-row: 1; }
+.fp-dpad-left { grid-column: 1; grid-row: 2; }
+.fp-dpad-right { grid-column: 3; grid-row: 2; }
+.fp-dpad-down { grid-column: 2; grid-row: 3; }
+
+.fp-touch-hint {
+  font-size: 0.82rem;
+  color: var(--fp-muted);
+  margin: 0;
+}
+
+/* Show D-pad on touch devices or narrow viewports */
+@media (max-width: 820px), (pointer: coarse) {
+  .fp-controls {
+    display: flex;
+  }
+}
+
+@media (max-width: 600px) {
+  .fp-hud {
+    padding: 0.55rem 0.7rem;
+  }
+
+  .fp-stats {
+    gap: 0.5rem 0.85rem;
+  }
+
+  .fp-stat {
+    font-size: 0.85rem;
+  }
+
+  .fp-stat strong {
+    font-size: 0.98rem;
+  }
+
+  .fp-icon-btn {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .fp-overlay {
+    padding: 0.75rem;
+  }
+
+  .fp-overlay p {
+    margin-bottom: 0.65rem;
+  }
+
+  .fp-primary-btn {
+    padding: 0.55rem 1.25rem;
+    font-size: 0.92rem;
+  }
+}

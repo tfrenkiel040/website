@@ -29,7 +29,7 @@ permalink: /aside/
 
     <a class="aside-card" href="/pacman/">
       <h2>Pacman</h2>
-      <p>A small Pacman game with Funnel branding. It only runs on a laptop.</p>
+      <p>A small Pacman game with Funnel branding. Playable on desktop and mobile.</p>
       <span>Play</span>
     </a>
   </div>

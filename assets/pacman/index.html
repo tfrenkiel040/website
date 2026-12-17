@@ -1,56 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <base href="/assets/pacman/">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&display=swap" rel="stylesheet">
-    <title>Pacman Game</title>
-    <script type="module" crossorigin src="assets/index-CEiifBqE.js"></script>
-    <link rel="stylesheet" crossorigin href="assets/index-0VN0QdU-.css">
-    <style>
-      #start-container {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        z-index: 1000;
-        text-align: center;
-      }
-      #start-button {
-        padding: 15px 30px;
-        font-size: 24px;
-        background-color: #ffd700;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        font-family: 'Funnel Display', sans-serif;
-        transition: transform 0.2s;
-      }
-      #start-button:hover {
-        transform: scale(1.1);
-      }
-      #root {
-        opacity: 0;
-        transition: opacity 0.5s;
-      }
-      #root.visible {
-        opacity: 1;
-      }
-      .game-info {
-        color: #ffa500;  /* Orange color */
-        font-weight: bold;
-        font-size: 1.2em;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="start-container">
-      <button id="start-button">Start Game</button>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Funnel Pacman</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/pacman/styles.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 1rem;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="fp-game" data-funnel-pacman data-asset-base="/assets/pacman">
+    <div class="fp-hud">
+      <div class="fp-stats">
+        <div class="fp-stat">Score <strong data-score>0</strong></div>
+        <div class="fp-stat">Best <strong data-high>0</strong></div>
+        <div class="fp-stat">Dots <strong data-dots>0</strong></div>
+        <div class="fp-stat">Lives <span class="fp-lives" data-lives></span></div>
+      </div>
+      <div class="fp-actions">
+        <button type="button" class="fp-icon-btn" data-pause>Pause</button>
+        <button type="button" class="fp-icon-btn" data-mute aria-pressed="false">Sound: On</button>
+      </div>
     </div>
-    <div id="root"></div>
-    <script src="game-wrapper.js"></script>
-  </body>
-</html> 
+
+    <div class="fp-power-bar-wrap" data-power-wrap aria-hidden="true">
+      <div class="fp-power-bar" data-power-bar></div>
+    </div>
+
+    <div class="fp-stage">
+      <canvas tabindex="0" aria-label="Funnel Pacman game board"></canvas>
+      <div class="fp-overlay" data-overlay>
+        <h2 data-overlay-title>Funnel Pacman</h2>
+        <p data-overlay-text>Collect all the dots and dodge the ghosts.</p>
+        <button type="button" class="fp-primary-btn" data-overlay-btn>Start Game</button>
+      </div>
+    </div>
+
+    <div class="fp-controls" aria-label="Touch direction controls">
+      <div class="fp-dpad">
+        <button type="button" class="fp-dpad-btn fp-dpad-up" data-dir="up" aria-label="Move up">▲</button>
+        <button type="button" class="fp-dpad-btn fp-dpad-left" data-dir="left" aria-label="Move left">◀</button>
+        <button type="button" class="fp-dpad-btn fp-dpad-right" data-dir="right" aria-label="Move right">▶</button>
+        <button type="button" class="fp-dpad-btn fp-dpad-down" data-dir="down" aria-label="Move down">▼</button>
+      </div>
+      <p class="fp-touch-hint">Use the D-pad or swipe directly on the board</p>
+    </div>
+  </div>
+  <script src="/assets/pacman/game.js" defer></script>
+</body>
+</html>
