@@ -4,7 +4,10 @@
 
 layout: home
 list_title: Recent posts  # Custom title for the blog posts section
+description: "Thomas Frenkiel — Web PM at Funnel in Stockholm. Writing about SEO, growth, product management, AI, and small web tools."
 ---
+
+<h1 class="sr-only">Thomas Frenkiel</h1>
 
 <div class="cf mb4"> <!-- cf is used to contain floats, mb4 adds margin bottom -->
     <div class="fl w-70 pa2 pr4">
@@ -12,13 +15,13 @@ list_title: Recent posts  # Custom title for the blog posts section
         <p>The small tools I build are in <a class="aside-link" href="/aside/">Aside</a>.</p> 
     </div>
     <div class="fl w-30 pa2 pl3">
-        <img src="{{ '/assets/images/2024pf.jpg' | relative_url }}" alt="Thomas Frenkiel" class="w-100 db center">
+        <picture>
+            <source srcset="{{ '/assets/images/2024pf.webp' | relative_url }}" type="image/webp">
+            <img src="{{ '/assets/images/2024pf.jpg' | relative_url }}" alt="Thomas Frenkiel" width="500" height="500" fetchpriority="high" decoding="async" class="w-100 h-auto db center">
+        </picture>
     </div>
 </div>
 
 <div class="recent-posts-section">
 <!-- The recent posts list will be rendered after this point by the home layout -->
 </div>
-
-
-

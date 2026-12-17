@@ -19,6 +19,7 @@ group :jekyll_plugins do
   gem "jekyll-seo-tag", "~> 2.8"
   gem "jekyll-paginate", "~> 1.1.0"
   gem "jekyll-redirect-from"
+  gem "jekyll-sitemap"
 end
 
 # Additions for Ruby 3.4.0 compatibility

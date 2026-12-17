@@ -4,9 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% seo %}
-    <link rel="stylesheet" href="{{ '/assets/css/tachyons.min.css' | relative_url }}">
-    <link rel="stylesheet" href="{{ '/assets/css/custom.css' | relative_url }}">
-    <link rel="stylesheet" href="{{ '/assets/css/app.css' | relative_url }}">
+    {% feed_meta %}
+    <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-K6CHKJYSJ6"></script>
@@ -18,40 +17,41 @@
     </script>
 </head>
 <body class="w90 avenir">
+    <a href="#main-content" class="skip-link">Skip to content</a>
     <header class="w-100 pa3 ph5-ns">
         <div class="db dt-ns mw8 center w-100 top-bar">
             <div class="db dtc-ns v-mid tl w-50">
-                <a href="/" class="dib f5 f4-ns fw6 mt0 mb1 link black-70" title="Home">
+                <a href="/" class="dib f5 f4-ns fw6 mt0 mb1 link black-70">
                     Thomas Frenkiel
                 </a>
             </div>
-            <nav class="db dtc-ns v-mid w-100 tl tr-ns mt2 mt0-ns">
-                <a title="Home" href="/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">Home</a>
-                <a title="About" href="/about/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">About</a>
-                <a title="Aside" href="/aside/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">Aside</a>
-                <a title="Blog" href="/blog/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">Blog</a>
-                <a title="Contact" href="/contact/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">Contact</a>
+            <nav class="db dtc-ns v-mid w-100 tl tr-ns mt2 mt0-ns" aria-label="Primary">
+                <a href="/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">Home</a>
+                <a href="/about/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">About</a>
+                <a href="/aside/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">Aside</a>
+                <a href="/blog/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">Blog</a>
+                <a href="/contact/" class="spcial f6 fw6 hover-blue link black-70 mr2 mr3-m mr4-l dib">Contact</a>
             </nav>
-            <div id="off-screen-menu" class="off-screen-menu" aria-labelledby="menu-toggle">
+            <nav id="off-screen-menu" class="off-screen-menu" aria-label="Mobile navigation" aria-hidden="true" inert>
                 <ul>
                     <li><a href="/">Home</a></li>
-                    <li><a href="/about">About</a></li>
+                    <li><a href="/about/">About</a></li>
                     <li><a href="/aside/">Aside</a></li>
-                    <li><a href="/blog">Blog</a></li>
-                    <li><a href="/contact">Contact</a></li>
+                    <li><a href="/blog/">Blog</a></li>
+                    <li><a href="/contact/">Contact</a></li>
                 </ul>
-            </div>
+            </nav>
             <div>
-                <div class="ham-menu" aria-controls="off-screen-menu" aria-expanded="false">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
+                <button type="button" id="menu-toggle" class="ham-menu" aria-label="Toggle navigation menu" aria-controls="off-screen-menu" aria-expanded="false">
+                    <span aria-hidden="true"></span>
+                    <span aria-hidden="true"></span>
+                    <span aria-hidden="true"></span>
+                </button>
             </div>
         </div>
     </header>
 
-    <main class="bg-white black-70 mw8 center w-90">
+    <main id="main-content" class="bg-white black-70 mw8 center w-90">
         {{ content }}
     </main>
 
@@ -59,11 +59,11 @@
         <div class="container">
             <p class="f6 black-70">© {{ site.time | date: '%Y' }} {{ site.title }} - All Rights Reserved.</p>
             {% if site.linkedin_username %}
-            <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}" class="link dim gray dib mr3" title="LinkedIn">LinkedIn</a>
+            <a href="https://www.linkedin.com/in/{{ site.linkedin_username }}" class="link dim black-70 dib mr3">LinkedIn</a>
             {% endif %}
         </div>
     </footer>
 
-    <script src="{{ '/assets/js/app.js' | relative_url }}"></script>
+    <script src="{{ '/assets/js/app.js' | relative_url }}" defer></script>
 </body>
 </html>

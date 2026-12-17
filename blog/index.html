@@ -1,19 +1,21 @@
 ---
 layout: default
-title: blog
+title: Blog
+description: "Articles by Thomas Frenkiel on SEO, product management, growth, marketing, and AI."
 ---
 
 <div class="home mw7 center ph3 f4 lh-copy">
+  <h1 class="f2 lh-title mt0 mb4">Blog</h1>
   <ul class="post-list list pl0">
     {%- for post in paginator.posts -%}
     <li class="mv4">
       {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
       <span class="post-meta f6 ttu tracked gray">{{ post.date | date: date_format }}</span>
-      <h3 class="f4 fw6 mt2 mb3 lh-title">
+      <h2 class="f4 fw6 mt2 mb3 lh-title">
         <a class="post-link black-70 link dim" href="{{ post.url | relative_url }}">
           {{ post.title | escape }}
         </a>
-      </h3>
+      </h2>
       {%- if site.show_excerpts -%}
         <div class="post-excerpt black-70">
           {{ post.excerpt }}

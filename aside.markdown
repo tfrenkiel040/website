@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Aside
+description: "Small web tools and experiments built by Thomas Frenkiel, including the Cat Food Calculator, Breathwork timer, and Long Sentence Highlighter."
 permalink: /aside/
 ---
 

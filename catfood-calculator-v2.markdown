@@ -1,6 +1,7 @@
 ---
 layout: default
 title: "Cat Food Calculator v2"
+description: "Calculate how much dry or wet food your adult cat should eat per day based on weight, activity level, and food calories."
 permalink: /catfood-calculator-v2/
 redirect_from:
   - /catfood-calculator/
@@ -14,7 +15,7 @@ redirect_from:
 ---
 
 <div id="cat-food-calculator-wrapper">
-    <iframe src="/assets/catfoodcalc2/index.html" style="width: 100%; height: 100vh; border: none;"></iframe>
+    <iframe src="/assets/catfoodcalc2/index.html" title="Cat Food Calculator" style="width: 100%; height: 100vh; border: none;"></iframe>
 </div>
 
 <style>

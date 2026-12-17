@@ -30,11 +30,14 @@ github_username: # Add if you want to include GitHub
 
 # Build settings
 theme: minima
+sass:
+  style: compressed
 plugins:
   - jekyll-feed
   - jekyll-seo-tag # Adding SEO tag plugin for better meta tags
   - jekyll-paginate
   - jekyll-redirect-from
+  - jekyll-sitemap
 
 # Pagination settings
 paginate: 5
@@ -48,6 +51,12 @@ social:
   links:
     - https://www.linkedin.com/in/thomasfrenkiel/
     # Add other social profile links as needed
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/images/2024pf.jpg
 
 # Site settings
 timezone: Europe/Stockholm

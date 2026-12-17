@@ -29,7 +29,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
 
   .breathwork-subtitle {
     font-size: 1rem;
-    color: #718096;
+    color: #4a5568;
     margin-bottom: 2rem;
   }
 
@@ -154,7 +154,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
   /* Pattern Summary */
   .pattern-summary {
     font-size: 0.9rem;
-    color: #718096;
+    color: #4a5568;
     margin-top: 0.5rem;
   }
 
@@ -175,14 +175,14 @@ description: A simple, calming breathing exercise tool to help you relax and foc
   }
 
   .btn-start {
-    background: linear-gradient(135deg, #68a068 0%, #5a9a5a 100%);
+    background: linear-gradient(135deg, #2f6f3e 0%, #255a31 100%);
     color: white;
-    box-shadow: 0 4px 14px rgba(104, 160, 104, 0.4);
+    box-shadow: 0 4px 14px rgba(47, 111, 62, 0.35);
   }
 
   .btn-start:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(104, 160, 104, 0.5);
+    box-shadow: 0 6px 20px rgba(47, 111, 62, 0.45);
   }
 
   .btn-start:active {
@@ -190,14 +190,14 @@ description: A simple, calming breathing exercise tool to help you relax and foc
   }
 
   .btn-stop {
-    background: linear-gradient(135deg, #e57373 0%, #d66a6a 100%);
+    background: linear-gradient(135deg, #c53030 0%, #9b2c2c 100%);
     color: white;
-    box-shadow: 0 4px 14px rgba(229, 115, 115, 0.4);
+    box-shadow: 0 4px 14px rgba(197, 48, 48, 0.35);
   }
 
   .btn-stop:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(229, 115, 115, 0.5);
+    box-shadow: 0 6px 20px rgba(197, 48, 48, 0.45);
   }
 
   .btn.hidden {
@@ -329,7 +329,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
 
   .round-counter {
     font-size: 0.9rem;
-    color: #718096;
+    color: #4a5568;
     margin-top: 0.5rem;
   }
 
@@ -358,7 +358,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
     animation: fadeInPage 0.5s ease-out;
   }
 
-  .completion-message h3 {
+  .completion-message h2 {
     color: #2d3748;
     margin: 0 0 0.5rem 0;
     font-size: 1.25rem;
@@ -371,7 +371,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
 
   /* Idle State */
   .idle-message {
-    color: #718096;
+    color: #4a5568;
     font-size: 0.9rem;
     margin-top: 1rem;
   }
@@ -462,7 +462,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
         <input type="number" id="inhale" min="0" max="9" value="4">
       </div>
       <div class="input-group">
-        <label for="hold-in">Hold (sec)</label>
+        <label for="hold-in">Hold in (sec)</label>
         <input type="number" id="hold-in" min="0" max="9" value="7">
       </div>
       <div class="input-group">
@@ -470,7 +470,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
         <input type="number" id="exhale" min="0" max="9" value="8">
       </div>
       <div class="input-group">
-        <label for="hold-out">Hold (sec)</label>
+        <label for="hold-out">Hold out (sec)</label>
         <input type="number" id="hold-out" min="0" max="9" value="0">
       </div>
       <div class="input-group">
@@ -518,7 +518,7 @@ description: A simple, calming breathing exercise tool to help you relax and foc
 
   <!-- Completion Message -->
   <div class="completion-message" id="completion-message">
-    <h3>Session Complete ✨</h3>
+    <h2>Session Complete ✨</h2>
     <p id="completion-text">Great job! You completed all rounds.</p>
   </div>
 

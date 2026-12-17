@@ -1,11 +1,12 @@
 ---
 layout: default
 title: About
+description: "About Thomas Frenkiel — Web PM at Funnel in Stockholm, former Head of SEO, focusing on product-led marketing websites."
 permalink: /about/
 ---
 
 <div class="mw7 center ph3 f4 lh-copy">
-<h2>Web PM at Funnel</h2>
+<h1 class="f2 lh-title">Web PM at Funnel</h1>
 
 <p>I'm Thomas, a Web PM at Funnel.</p>
 
