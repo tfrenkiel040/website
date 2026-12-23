@@ -21,7 +21,7 @@
 title: "Thomas Frenkiel"
 email: # Add your email if you'd like it public
 description: >- # this means to ignore newlines until "baseurl:"
-  Web PM at Funnel, in Stockholm.
+  Product Manager at Funnel, in Stockholm.
 baseurl: "" # the subpath of your site
 url: "https://thomasfrenkiel.com" # your domain from CNAME
 linkedin_username: thomasfrenkiel

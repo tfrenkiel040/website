@@ -1,14 +1,14 @@
 ---
 layout: default
 title: About
-description: "About Thomas Frenkiel — Web PM at Funnel in Stockholm, former Head of SEO, focusing on product-led marketing websites."
+description: "About Thomas Frenkiel — Product Manager at Funnel in Stockholm, former Head of SEO, focusing on product-led marketing websites."
 permalink: /about/
 ---
 
 <div class="mw7 center ph3 f4 lh-copy">
-<h1 class="f2 lh-title">Web PM at Funnel</h1>
+<h1 class="f2 lh-title">Product Manager at Funnel</h1>
 
-<p>I'm Thomas, a Web PM at Funnel.</p>
+<p>I'm Thomas, a Product Manager at Funnel.</p>
 
 <p>I'm responsible for our marketing website, managing it as a product and combining product thinking with marketing insights to drive acquisition.</p>
 

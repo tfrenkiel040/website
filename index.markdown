@@ -4,14 +4,14 @@
 
 layout: home
 list_title: Recent posts  # Custom title for the blog posts section
-description: "Thomas Frenkiel — Web PM at Funnel in Stockholm. Writing about SEO, growth, product management, AI, and small web tools."
+description: "Thomas Frenkiel — Product Manager at Funnel in Stockholm. Writing about SEO, growth, product management, AI, and small web tools."
 ---
 
 <h1 class="sr-only">Thomas Frenkiel</h1>
 
 <div class="cf mb4"> <!-- cf is used to contain floats, mb4 adds margin bottom -->
     <div class="fl w-70 pa2 pr4">
-        <p>Hi, I'm Thomas. I'm a Web PM at Funnel, the creator of the <a class="aside-link" href="/catfood-calculator-v2/">Cat Food Calculator</a>, and father of a girl. I live in Stockholm.</p>
+        <p>Hi, I'm Thomas. I'm a Product Manager at Funnel, the creator of the <a class="aside-link" href="/catfood-calculator-v2/">Cat Food Calculator</a>, and father of a girl. I live in Stockholm.</p>
         <p>The small tools I build are in <a class="aside-link" href="/aside/">Aside</a>.</p> 
     </div>
     <div class="fl w-30 pa2 pl3">
