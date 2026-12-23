@@ -12,4 +12,11 @@ permalink: /contact/
   
   <p>The best way to reach me is through <a href="https://www.linkedin.com/in/thomasfrenkiel/" target="_blank" rel="noopener noreferrer">LinkedIn</a>. Feel free to send me a message there.</p>
 
+  <div class="mt4">
+    <picture>
+      <source srcset="{{ '/assets/images/contact.webp' | relative_url }}" type="image/webp">
+      <img src="{{ '/assets/images/contact.jpg' | relative_url }}" alt="Thomas walking down a tree-lined path carrying his daughter" width="1200" height="800" decoding="async" class="w-100 h-auto db br3">
+    </picture>
+  </div>
+
 </div>
