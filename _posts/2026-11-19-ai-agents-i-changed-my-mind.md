@@ -51,7 +51,7 @@ funnel-copilot/
 
 The `CLAUDE.md` file is an operating manual. It tells the agent what role I want it to play, how I like to work, where to find relevant information, and when to check with me before making changes.
 
-The `context` folder contains source documents and notes, as well as a wiki that brings information together across those files. The weekly folder holds my plans, decisions, and open actions. Together, they give the agent context about my priorities, my team, and our positioning. When I ask it to help with something, I don't have to explain all of that again. For example, when I say "let's continue on pricing", my agent knows where we left off. I don't have to explain the project, our previous discussions, or the option I rejected last week.
+The `context` folder contains source documents and notes, as well as a wiki that brings information together across those files. The weekly folder holds my plans, decisions, and open actions. Together, they give the agent context about my priorities, my team, and our positioning. For example, when I say "let's continue on pricing", my agent knows where we left off. I don't have to explain the project, our previous discussions, or the option I rejected last week.
 
 The wiki is based on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): keep source material in files, and let an AI maintain a wiki that connects and summarizes what is in those sources.
 
