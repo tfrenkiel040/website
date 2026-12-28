@@ -44,13 +44,14 @@ My setup is a folder on my computer. The main parts look roughly like this:
 funnel-copilot/
 ├── CLAUDE.md
 ├── context/
+│   └── wiki/
 ├── weekly/
 └── skills/
 ```
 
 The `CLAUDE.md` file is an operating manual. It tells the agent what role I want it to play, how I like to work, where to find relevant information, and when to check with me before making changes.
 
-The `context` folder contains source documents and notes, as well as a wiki that brings information together across those files. The weekly folder holds my plans, decisions, and open actions. Together, they give the agent context about my priorities, my team, and our positioning. When I ask it to help with something, I don't have to explain all of that again.
+The `context` folder contains source documents and notes, as well as a wiki that brings information together across those files. The weekly folder holds my plans, decisions, and open actions. Together, they give the agent context about my priorities, my team, and our positioning. When I ask it to help with something, I don't have to explain all of that again. For example, when I say "let's continue on pricing", my agent knows where we left off. I don't have to explain the project, our previous discussions, or the option I rejected last week.
 
 The wiki is based on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): keep source material in files, and let an AI maintain a wiki that connects and summarizes what is in those sources.
 
@@ -58,7 +59,7 @@ The context also keeps itself up to date. When I give the agent a new company st
 
 ### Skills
 
-A skill is a set of instructions for a task I do repeatedly. My most-used one is `/today`. I run it every day to get a briefing that brings together my calendar, weekly notes, and relevant open work. I also have a skill for writing internal updates for our website-updates Slack channel, and another for making code changes to the website, which is how I sometimes make pull requests myself.
+A skill is a set of instructions for a task I do repeatedly. My most-used one is `/today`. I run it every morning, and it pulls together my calendar, weekly note, our team's Notion board and the latest messages in a few Slack channels, and tells me what's waiting on me. I also have a skill for writing internal updates for our website-updates Slack channel, and another for making code changes to the website, which is how I sometimes make pull requests myself.
 
 ### Scheduled tasks
 
@@ -66,13 +67,13 @@ I have a few scheduled tasks in Claude. For example, every week one task checks 
 
 ### Connections to other tools
 
-My agent connects to Google Calendar, Notion, Slack, the Funnel MCP, and the HubSpot MCP. For example, I can ask a question about our website data and have the agent use Funnel to analyze it.
+My agent connects to Google Calendar, Google Drive and Docs, Notion, Slack, G2, Otterly (which tracks how often AI search tools mention us), the Funnel MCP, and the HubSpot MCP. For example, I can ask a question about our website data and have the agent use Funnel to analyze it.
 
 Since we installed it, the HubSpot MCP has become a big part of how I update the site. I can edit pages right from Claude Code, so I don't have to go into the website CMS anymore. That saves a lot of time on simple changes, like replacing old G2 badges with the new one, or updating a product feature name when we have a new name for it.
 
 ### Where to start
 
-You don't need to recreate all of this at once. A useful starting point could be a folder with a short document about your role and working preferences, a weekly note, and instructions for one task you repeat. Then add to it when you notice yourself explaining the same context or process again.
+You don't need to recreate all of this at once. Create a folder for your AI tool to work in. Add a short note about your role, some context about what you're working on, and an instruction file that tells the agent how to use it (`CLAUDE.md` in Claude Code, `AGENTS.md` in Codex). Then add to it when you notice yourself explaining the same context or process again.
 
 ## So what about accountability?
 
