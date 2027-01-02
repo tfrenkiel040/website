@@ -2,54 +2,56 @@
   const LOGICAL_W = 1200;
   const LOGICAL_H = 600;
   const CELL = 35;
-  const LOGO_X = (LOGICAL_W - 26 * CELL) / 2;
-  const LOGO_Y = (LOGICAL_H - 3 * CELL) / 2;
+  // Center the 23-column x 3-row FUNNEL wordmark cleanly in the 1200x600 board
+  const LOGO_COLS = 23;
+  const LOGO_ROWS = 3;
+  const LOGO_X = (LOGICAL_W - LOGO_COLS * CELL) / 2 + CELL / 2;
+  const LOGO_Y = (LOGICAL_H - LOGO_ROWS * CELL) / 2 + CELL / 2;
   const BLOCK_W = 7 * CELL;
-  const BLOCK_H = 5 * CELL;
 
   const gridPos = (col, row) => ({ x: LOGO_X + col * CELL, y: LOGO_Y + row * CELL });
 
-  // Iconic FUNNEL pixel-art wordmark in the center of the maze
+  // Iconic FUNNEL geometric wordmark (sharp 3x3 squares + circles)
   const FUNNEL_LOGO = [
-    // F
-    { ...gridPos(3, 0), type: "square" },
-    { ...gridPos(5, 0), type: "square" },
-    { ...gridPos(3, 1), type: "square" },
-    { ...gridPos(4, 1), type: "circle" },
-    { ...gridPos(3, 2), type: "square" },
-    // U
-    { ...gridPos(7, 0), type: "square" },
-    { ...gridPos(9, 0), type: "square" },
-    { ...gridPos(7, 1), type: "square" },
-    { ...gridPos(9, 1), type: "square" },
-    { ...gridPos(8, 2), type: "circle" },
-    { ...gridPos(9, 2), type: "square" },
-    // N
-    { ...gridPos(11, 0), type: "square" },
-    { ...gridPos(12, 0), type: "circle" },
-    { ...gridPos(11, 1), type: "square" },
-    { ...gridPos(13, 1), type: "square" },
-    { ...gridPos(11, 2), type: "square" },
-    { ...gridPos(13, 2), type: "square" },
-    // N
-    { ...gridPos(15, 0), type: "square" },
-    { ...gridPos(16, 0), type: "circle" },
-    { ...gridPos(15, 1), type: "square" },
-    { ...gridPos(17, 1), type: "square" },
-    { ...gridPos(15, 2), type: "square" },
+    // F (cols 0..2)
+    { ...gridPos(0, 0), type: "square" },
+    { ...gridPos(2, 0), type: "square" },
+    { ...gridPos(0, 1), type: "square" },
+    { ...gridPos(1, 1), type: "circle" },
+    { ...gridPos(0, 2), type: "square" },
+    // U (cols 4..6)
+    { ...gridPos(4, 0), type: "square" },
+    { ...gridPos(6, 0), type: "square" },
+    { ...gridPos(4, 1), type: "square" },
+    { ...gridPos(6, 1), type: "square" },
+    { ...gridPos(5, 2), type: "circle" },
+    { ...gridPos(6, 2), type: "square" },
+    // N (cols 8..10)
+    { ...gridPos(8, 0), type: "square" },
+    { ...gridPos(9, 0), type: "circle" },
+    { ...gridPos(8, 1), type: "square" },
+    { ...gridPos(10, 1), type: "square" },
+    { ...gridPos(8, 2), type: "square" },
+    { ...gridPos(10, 2), type: "square" },
+    // N (cols 12..14)
+    { ...gridPos(12, 0), type: "square" },
+    { ...gridPos(13, 0), type: "circle" },
+    { ...gridPos(12, 1), type: "square" },
+    { ...gridPos(14, 1), type: "square" },
+    { ...gridPos(12, 2), type: "square" },
+    { ...gridPos(14, 2), type: "square" },
+    // E (cols 16..18)
+    { ...gridPos(17, 0), type: "square" },
+    { ...gridPos(18, 0), type: "square" },
+    { ...gridPos(16, 1), type: "circle" },
     { ...gridPos(17, 2), type: "square" },
-    // E
+    { ...gridPos(18, 2), type: "square" },
+    // L (cols 20..22)
     { ...gridPos(20, 0), type: "square" },
-    { ...gridPos(21, 0), type: "square" },
-    { ...gridPos(19, 1), type: "circle" },
+    { ...gridPos(20, 1), type: "square" },
     { ...gridPos(20, 2), type: "square" },
     { ...gridPos(21, 2), type: "square" },
-    // L
-    { ...gridPos(23, 0), type: "square" },
-    { ...gridPos(23, 1), type: "square" },
-    { ...gridPos(23, 2), type: "square" },
-    { ...gridPos(24, 2), type: "square" },
-    { ...gridPos(25, 2), type: "circle" },
+    { ...gridPos(22, 2), type: "circle" },
   ];
 
   // Outer border walls
@@ -62,12 +64,12 @@
 
   // Symmetric interior bumper walls around the Funnel logo
   const INNER_WALLS = [
-    { x: LOGICAL_W / 2, y: LOGO_Y - 88, width: BLOCK_W + 160, height: 20 },
-    { x: LOGICAL_W / 2, y: LOGO_Y + BLOCK_H + 18, width: BLOCK_W + 160, height: 20 },
-    { x: 155, y: 150, width: 20, height: 110 },
-    { x: LOGICAL_W - 155, y: 150, width: 20, height: 110 },
-    { x: 155, y: LOGICAL_H - 150, width: 20, height: 110 },
-    { x: LOGICAL_W - 155, y: LOGICAL_H - 150, width: 20, height: 110 },
+    { x: LOGICAL_W / 2, y: 145, width: BLOCK_W + 160, height: 20 },
+    { x: LOGICAL_W / 2, y: LOGICAL_H - 145, width: BLOCK_W + 160, height: 20 },
+    { x: 135, y: 145, width: 20, height: 105 },
+    { x: LOGICAL_W - 135, y: 145, width: 20, height: 105 },
+    { x: 135, y: LOGICAL_H - 145, width: 20, height: 105 },
+    { x: LOGICAL_W - 135, y: LOGICAL_H - 145, width: 20, height: 105 },
   ];
 
   const ALL_WALLS = [
@@ -625,28 +627,25 @@
     }
 
     function drawWalls() {
-      // Funnel logo blocks
+      // Funnel logo blocks: crisp sharp-cornered squares (flush with no seams) + circles
       ctx.fillStyle = "#013f33";
       for (const b of FUNNEL_LOGO) {
-        ctx.beginPath();
         if (b.type === "square") {
-          ctx.roundRect(b.x - CELL / 2, b.y - CELL / 2, CELL, CELL, 4);
+          ctx.fillRect(Math.floor(b.x - CELL / 2), Math.floor(b.y - CELL / 2), CELL + 0.5, CELL + 0.5);
         } else {
+          ctx.beginPath();
           ctx.arc(b.x, b.y, CELL / 2, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.fill();
       }
 
-      // Border & interior bumper walls
+      // Border & interior bumper walls (distinct dark charcoal so the Funnel green logo stands out)
       ctx.fillStyle = "#0e131f";
       for (const w of BORDER_WALLS) {
         ctx.fillRect(w.x - w.width / 2, w.y - w.height / 2, w.width, w.height);
       }
-      ctx.fillStyle = "#013f33";
       for (const w of INNER_WALLS) {
-        ctx.beginPath();
-        ctx.roundRect(w.x - w.width / 2, w.y - w.height / 2, w.width, w.height, 6);
-        ctx.fill();
+        ctx.fillRect(w.x - w.width / 2, w.y - w.height / 2, w.width, w.height);
       }
     }
 
